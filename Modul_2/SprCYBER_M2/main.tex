@@ -93,10 +93,10 @@ Kryterium & \textbf{Rublon MFA} & \textbf{Cisco Duo} \\
 \endhead
 \bottomrule
 \endfoot
-Logowanie w labie &
+Logowanie w~labie &
 Windows Logon \& RDP dla sesji lokalnych i zdalnych. &
 Duo Authentication for Windows Logon dla sesji lokalnych i RDP. \\
-Pozostałe integracje &
+Pozostałe~integracje &
 M.in. RD Gateway, Linux SSH, sieci VPN (np. OpenVPN i Cisco) oraz aplikacje SAML. &
 M.in. Duo Unix (SSH), sieci VPN (np. Cisco i OpenVPN), dostęp do usług wewnętrznych przez Duo Network Gateway oraz aplikacje SAML i OIDC przez Duo SSO. \\
 Metody w integracji Windows &
@@ -105,7 +105,7 @@ Duo Mobile (Duo Push, Verified Duo Push i kody), kody SMS, sprzętowe tokeny OTP
 Tryb offline &
 TOTP, FIDO i RFID po rejestracji i synchronizacji. FIDO w gałęzi 5.x od 5.7.0 działa lokalnie, w gałęzi 6.x od 6.8.0 także z UAC i RDP z przekierowaniem WebAuthn. RFID obejmuje m.in. logowanie lokalne, RDP i UAC. &
 Od planu Essentials. Przy logowaniu hasłem dostępne są kody offline Duo Mobile i lokalnie klucze U2F. Dla wspieranych logowań bezhasłowych dostępna jest weryfikacja bliskości przez Bluetooth. \\
-Dzienniki i raporty &
+Dzienniki i~raporty &
 Dzienniki uwierzytelniania, aktywności, audytu i zdarzeń telefonicznych. Raport uwierzytelnień zestawia m.in. metody, aplikacje i odmowy. &
 Dzienniki uwierzytelniania, działań administratorów, aktywności i zdarzeń telefonicznych oraz raporty postępu wdrożenia i rejestracji. \\
 Koszt &
@@ -120,23 +120,15 @@ Dla integracji Windows wymagana jest wcześniejsza rejestracja użytkownika i ur
 Zestawienie opiera się na katalogach integracji, instrukcjach dla Windows i dokumentacji raportowania obu producentów \cite{rublonwindows,rublonoffline,rublonintegrations,rublonconsole,rublonpricing,duowindows,duointegrations,duolog,duopricing}. W laboratorium wybraliśmy Rublon Free, ponieważ chroniliśmy jedno konto i mieliśmy dostęp do tego planu.
 
 \clearpage
-\subsection{Środowisko testowe i podział pracy}
+\subsection{Środowisko testowe}
 
 Badane środowisko obejmowało maszynę wirtualną Windows pełniącą rolę kontrolera domeny \texttt{NWTRADERS}, konektor Rublon MFA for Windows Logon and RDP oraz iPhone z aplikacją Rublon Authenticator. Próby wykonaliśmy 16 i 17 grudnia 2026 r.
-
-\begin{itemize}
-\item \textbf{Wiktor Jarosz} – analiza zagrożenia, porównanie Rublon i Cisco Duo, wprowadzenie i literatura.
-\item \textbf{Andrzej Machnik} – przygotowanie środowiska Windows, instalacja Rublona, konfiguracja polityki MFA.
-\item \textbf{Tomasz Solarz} – przeprowadzenie eksperymentu, dokumentacja wyników i logów, wnioski i rekomendacje.
-\end{itemize}
-
-Wszyscy uczestniczyli w instalacji, konfiguracji i testach. Andrzej wykonał konfigurację i przygotował dokumentację techniczną, w tym zrzuty i zapis dziennika. Tomasz opracował wyniki i wnioski na podstawie zebranego materiału.
 
 \subsection{Wykonanie doświadczenia z Rublon MFA}
 
 \subsubsection{Integracja w konsoli}
 
-W Rublon Admin Console utworzyliśmy aplikację \textit{Windows DC Test} typu \textit{Windows Logon \& RDP}. Na potrzeby doświadczenia włączyliśmy samodzielne zarządzanie uwierzytelniaczami, aby podczas logowania móc zarejestrować Rublon Authenticator z poziomu ekranu Rublon \cite{rublonwindows,rublonconsole}.
+W Rublon Admin Console utworzyliśmy aplikację \textit{Windows DC Test} typu \textit{Windows Logon \& RDP}. Na potrzeby doświadczenia włączyliśmy samodzielne zarządzanie uwierzytelniaczami, aby podczas logowania móc zarejestrować Rublon Authenticator z poziomu ekranu Rublon \cite{rublonwindows}.
 
 \begin{figure}[H]
 \centering
@@ -229,7 +221,7 @@ Przed wdrożeniem Rublon logowanie do sesji testowej wymagało hasła do konta d
 Próba & Wynik & Podstawa zapisu \\
 \midrule
 Przed wdrożeniem & Wejście do sesji poprawnym hasłem. & Obserwacja zespołu. \\
-Test instalatora z TOTP & Poprawna weryfikacja. & Komunikat instalatora, rys.~\ref{fig:testtotp}. \\
+Test~instalatora z~TOTP & Poprawna weryfikacja. & Komunikat instalatora, rys.~\ref{fig:testtotp}. \\
 Push, zatwierdzenie & Dostęp przyznany. & Dziennik, 17.12, 16:41. \\
 Push, odrzucenie & Dostęp zablokowany. & Dziennik i komunikat Windows, 17.12, 16:43. \\
 Kod QR online & Dwa udane uwierzytelnienia. & Dziennik, 16.12, 23:08 i 23:11. \\
@@ -300,7 +292,7 @@ Zatwierdzony Push umożliwił dostęp, a odrzucony zablokował logowanie. QR zad
 
 \subsection{MFA Fatigue w badanej konfiguracji}
 
-W nawiązaniu do modułu 1 sprawdziliśmy scenariusz, w którym osoba inicjująca logowanie zna hasło. W laboratorium Andrzej inicjował uwierzytelnianie, a Tomasz odbierał serię powiadomień Mobile Push. Powtarzające się monity mogą doprowadzić do omyłkowego zatwierdzenia próby. To ryzyko określa się jako \textit{MFA Fatigue} \cite{nist}.
+W nawiązaniu do modułu 1 sprawdziliśmy scenariusz, w którym osoba inicjująca logowanie zna hasło. W laboratorium inicjowano uwierzytelnianie, a na zarejestrowanym telefonie odbierano serię powiadomień Mobile Push. Powtarzające się monity mogą doprowadzić do omyłkowego zatwierdzenia próby. To ryzyko określa się jako \textit{MFA Fatigue} \cite{nist}.
 
 \subsection{Przydatność i ograniczenia metod}
 

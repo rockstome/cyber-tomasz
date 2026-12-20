@@ -9,3 +9,5 @@
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+*.xml
+*.bib
