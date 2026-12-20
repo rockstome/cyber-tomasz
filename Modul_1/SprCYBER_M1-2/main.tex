@@ -77,7 +77,7 @@ MITRE ATT\&CK porządkuje opis techniki i~sygnały detekcji. Cisco Talos udokume
 
 MFA Fatigue polega na wywieraniu presji przez powtarzające się powiadomienia z~prośbą o~zatwierdzenie logowania. W~analizowanym wariancie po użyciu przejętego hasła pojawiają się żądania akceptacji na telefonie pracownika. Użytkownik może zatwierdzić jedno z~nich przez pomyłkę lub w~reakcji na uciążliwość powiadomień. Jeżeli pozostałe warunki logowania są spełnione, system może wówczas przyznać dostęp osobie nieuprawnionej. Celem jest przejęcie konta, a~powtarzanie żądań stanowi technikę. W~MITRE ATT\&CK opisuje ją T1621 \emph{Multi-Factor Authentication Request Generation} \cite{mitre}.
 
-\textbf{Zagrożenie} stanowi próba uzyskania nieuprawnionego dostępu do konta poprzez usiłowanie wymuszenia akceptacji powiadomienia MFA. \textbf{Podatność} w~tym scenariuszu wynika z~możliwości prostego zatwierdzenia żądania bez powiązania go z~ekranem logowania użytkownika. \textbf{Incydent} może wystąpić w przypadku doprowadzenia do nieautoryzowanego zatwierdzenia uwierzytelnienia i przejęcia w ten sposób konta. \textbf{Ryzyko} zależy od prawdopodobieństwa pomyłkowej akceptacji i~od zakresu uprawnień konta. Przejęcie konta z~dostępem do danych wrażliwych lub uprawnieniami administracyjnymi może mieć poważniejsze skutki \cite{mitre,nist}.
+\textbf{Zagrożenie} stanowi próba uzyskania nieuprawnionego dostępu do konta poprzez usiłowanie wymuszenia akceptacji powiadomienia MFA. \textbf{Podatność} w~tym scenariuszu wynika z~możliwości prostego zatwierdzenia żądania bez powiązania go z~ekranem logowania użytkownika. \textbf{Incydent} może wystąpić w przypadku doprowadzenia do nieautoryzowanego zatwierdzenia uwierzytelnienia i przejęcia w ten sposób konta. \textbf{Ryzyko} zależy od prawdopodobieństwa pomyłkowej akceptacji i~od zakresu uprawnień konta. Przejęcie konta z~dostępem do danych wrażliwych lub uprawnieniami administracyjnymi może mieć poważniejsze skutki.
 
 \subsection{Przykład rzeczywisty i~możliwe skutki}
 
@@ -85,7 +85,7 @@ W~maju 2022 r. Cisco stwierdziło podejrzenie kompromitacji. Według Cisco Talos
 
 Podobny incydent opisał Uber we wrześniu 2022 r. Według komunikatu firmy osoba atakująca wielokrotnie próbowała zalogować się na konto zewnętrznego współpracownika, aż ten zatwierdził jedno z~żądań MFA, umożliwiając dostęp do konta \cite{uber}.
 
-Poniższe skutki są oceną przykładowego konta według modelu CIA. Zależą od przyznanych uprawnień \cite{mitre,talos}.
+Poniższe skutki są oceną przykładowego konta według modelu CIA. Zależą od przyznanych uprawnień.
 
 \smallskip
 \noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.23\linewidth}X@{}}

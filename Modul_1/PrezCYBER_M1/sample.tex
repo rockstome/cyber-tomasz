@@ -32,7 +32,6 @@
 \setbeamercolor{footline}{fg=CyberBurgundy,bg=white}
 \hypersetup{colorlinks=true,urlcolor=CyberRed,linkcolor=CyberBurgundy}
 
-\newcommand{\zrodlo}[1]{\par\smallskip{\footnotesize #1}}
 \newcommand{\mitre}{\href{https://attack.mitre.org/techniques/T1621/}{MITRE ATT\&CK T1621}}
 \newcommand{\talos}{\href{https://blog.talosintelligence.com/recent-cyber-attack/}{Cisco Talos}}
 \newcommand{\uber}{\href{https://www.uber.com/us/en/newsroom/security-update/}{Uber}}
@@ -58,20 +57,8 @@
 \end{frame}
 
 \begin{frame}{Plan prezentacji}
-  \begin{enumerate}
-    \setlength{\itemsep}{0.35em}
-    \item Cel analizy i mechanizm MFA Fatigue\hfill{\scriptsize\color{CyberBurgundy} slajdy~3--4}\\
-          {\footnotesize\bfseries\color{CyberBurgundy}Wiktor Jarosz}
-    \item Incydent Cisco i możliwe skutki przejęcia konta\hfill{\scriptsize\color{CyberBurgundy} slajdy~5--6}\\
-          {\footnotesize\bfseries\color{CyberBurgundy}Andrzej Machnik}
-    \item Dopasowanie liczby, zabezpieczenia i reakcja\hfill{\scriptsize\color{CyberBurgundy} slajdy~7--8}\\
-          {\footnotesize\bfseries\color{CyberBurgundy}Tomasz Solarz}
-    \item Bibliografia\hfill{\scriptsize\color{CyberBurgundy} slajd~9}\\
-          {\footnotesize\bfseries\color{CyberBurgundy}Tomasz Solarz}
-    \item Dyskusja o podejrzanym logowaniu\hfill{\scriptsize\color{CyberBurgundy} slajd~10}\\
-          {\footnotesize\bfseries\color{CyberBurgundy}Cały zespół}
-  \end{enumerate}
-  \note{Orientacyjnie po około 3 minuty na osobę, następnie 3--5 minut na wspólną dyskusję.}
+  \tableofcontents
+  \note{Podział: Wiktor Jarosz -- slajdy 3--4 (cel, definicja), Andrzej Machnik -- slajdy 5--7 (diagram, incydent Cisco, skutki), Tomasz Solarz -- slajdy 8--10 (zabezpieczenia, dopasowanie liczby, wnioski). Orientacyjnie po około 3 minuty na osobę, następnie 3--5 minut na wspólną dyskusję.}
 \end{frame}
 
 \section{Wprowadzenie}
@@ -81,23 +68,27 @@
     \item W~analizowanym scenariuszu hasło wyciekło, a~logowanie wymaga prostej akceptacji powiadomienia na telefonie.
     \item Oceniamy, jak pomyłkowa akceptacja wpływa na bezpieczeństwo konta i~gdzie można przerwać ten scenariusz.
   \end{itemize}
-  \zrodlo{\mitre, \talos}
   \note{Wiktor Jarosz. MFA to uwierzytelnianie wieloskładnikowe. Uzasadnienie wyboru: nawet przy włączonym MFA sposób potwierdzania logowania wpływa na ryzyko błędu użytkownika. Przyjmujemy przejęte hasło jako założenie, ponieważ interesuje nas rola drugiego składnika.}
 \end{frame}
 
 \section{Charakterystyka cyberzagrożenia}
-\begin{frame}{Mechanizm MFA Fatigue}
-  \begin{block}{Zagrożenie}
-    Kolejne prośby o~zatwierdzenie cudzego logowania wywierają presję na użytkownika.
+\begin{frame}{Definicja, mechanizm i~skutki}
+  \begin{block}{Definicja}
+    Osoba znająca hasło wysyła serię żądań MFA, aż użytkownik zatwierdzi jedno z~nich (MITRE T1621). Warunek: prosta akceptacja push bez powiązania z~ekranem logowania.
   \end{block}
-  \begin{block}{Podatność}
-    Użytkownik może zaakceptować powiadomienie bez powiązania go z~ekranem własnego logowania.
-  \end{block}
-  \begin{alertblock}{Skutek}
-    Pomyłkowa akceptacja może dać osobie nieuprawnionej dostęp do konta.
+  \begin{alertblock}{Potencjalne konsekwencje}
+    Przejęte konto daje dostęp do poczty, dokumentów i~VPN: zagrożona jest poufność, integralność i~dostępność danych w~zakresie uprawnień konta.
   \end{alertblock}
-  \zrodlo{\mitre}
-  \note{Wiktor Jarosz. Celem jest dostęp do konta. Powtarzające się powiadomienia są środkiem wywierania presji. Sama próba może już wymagać obsługi jako incydent. Ryzyko zależy od prawdopodobieństwa pomyłki i~uprawnień konta.}
+  \begin{exampleblock}{Przykład}
+    Hasło pracownika wyciekło. Po serii nieoczekiwanych powiadomień pracownik zatwierdza jedno z~nich, aby je zatrzymać, a~napastnik loguje się na jego konto.
+  \end{exampleblock}
+  \note{Wiktor Jarosz. Zagrożeniem jest próba wymuszenia akceptacji, podatnością prosta akceptacja push. Celem jest dostęp do konta, a~powtarzające się powiadomienia są środkiem wywierania presji. Sama próba może już wymagać obsługi jako incydent. Ryzyko zależy od prawdopodobieństwa pomyłki i~uprawnień konta.}
+\end{frame}
+
+\begin{frame}{Diagram: przebieg ataku MFA Fatigue}
+  \centering
+  \includegraphics[width=\linewidth,trim=0 90 0 200,clip]{ilustracja.png}
+  \note{Andrzej Machnik. Przejdź przez pięć kroków: napastnik zna hasło, loguje się, telefon ofiary dostaje serię żądań MFA, zmęczony użytkownik zatwierdza jedno z~nich i~konto zostaje przejęte. Zaznacz, że łańcuch można przerwać na kroku 4: odmową i~zgłoszeniem albo metodą, która nie pozwala na prostą akceptację.}
 \end{frame}
 
 \begin{frame}{Incydent Cisco w~2022 r.}
@@ -118,7 +109,6 @@
   \end{columns}
   \medskip
   Podobny incydent wystąpił w~tym samym roku w~firmie Uber.
-  \zrodlo{\talos, \mitre, \uber}
   \note{Andrzej Machnik. Krótko wspomnij o~Uberze: we wrześniu 2022 r. firma poinformowała o~wielokrotnych żądaniach MFA na koncie zewnętrznego współpracownika. Zatwierdzenie jednego żądania umożliwiło dostęp do konta. Następnie zapytaj, jakie uprawnienia konta wpływają na możliwe skutki uzyskania dostępu do VPN.}
 \end{frame}
 
@@ -137,8 +127,17 @@
 
   \bigskip
   Zakres szkód zależy od uprawnień przejętego konta.
-  \zrodlo{Ocena zespołu na podstawie \mitre{} i~opisu incydentu \talos.}
   \note{Andrzej Machnik. Zaznacz, że tabela pokazuje możliwe skutki dla przykładowego konta pracownika. W~dyskusji wyjaśnij, jakie dane pozwolą potwierdzić przejęcie po nieoczekiwanym logowaniu.}
+\end{frame}
+
+\section{Wnioski}
+\begin{frame}{Zabezpieczenia i~reakcja}
+  \begin{itemize}
+    \item \textbf{Zapobieganie.} FIDO2/WebAuthn zastępuje prostą akceptację push. Dopasowanie liczby sprawdza się jako środek przejściowy.
+    \item \textbf{Wykrywanie.} IT porównuje zgłoszenia i~serię żądań MFA z~dziennikiem logowań.
+    \item \textbf{Reakcja.} Użytkownik odrzuca obce żądanie i~je zgłasza. Przy podejrzeniu przejęcia IT ogranicza dostęp, unieważnia sesje i~weryfikuje metody MFA.
+  \end{itemize}
+  \note{Tomasz Solarz. Passkeys lub klucze bezpieczeństwa oparte na FIDO2/WebAuthn wiążą uwierzytelnianie z~usługą. Podczas reakcji IT zabezpiecza logi, resetuje hasło i~sprawdza, czy aplikacje unieważniły własne sesje. Przed przywróceniem dostępu weryfikuje zarejestrowane metody MFA.}
 \end{frame}
 
 \begin{frame}{Dopasowanie liczby w~Authenticatorze}
@@ -152,19 +151,18 @@
       \item Dodatkowy krok utrudnia odruchową akceptację.
     \end{itemize}
   \end{columns}
-  \zrodlo{Ilustracja i~opis: \numbermatch.}
   \note{Tomasz Solarz. Przykład Microsoft pokazuje logowanie z~dwoma urządzeniami. Dopasowanie liczby ogranicza ryzyko przypadkowej akceptacji, lecz nadal można wywierać presję na użytkownika. Użytkownik nie potwierdza żądania, którego sam nie rozpoczął.}
 \end{frame}
 
-\section{Wnioski}
-\begin{frame}{Zabezpieczenia i~reakcja}
-  \begin{itemize}
-    \item \textbf{Zapobieganie.} FIDO2/WebAuthn zastępuje prostą akceptację push. Dopasowanie liczby sprawdza się jako środek przejściowy.
-    \item \textbf{Wykrywanie.} IT porównuje zgłoszenia i~serię żądań MFA z~dziennikiem logowań.
-    \item \textbf{Reakcja.} Użytkownik odrzuca obce żądanie i~je zgłasza. Przy podejrzeniu przejęcia IT ogranicza dostęp, unieważnia sesje i~weryfikuje metody MFA.
-  \end{itemize}
-  \zrodlo{\mitre, \numbermatch, \nist, \reporting{Zgłoszenia w Entra}, \revoke{Sesje w Entra}}
-  \note{Tomasz Solarz. Passkeys lub klucze bezpieczeństwa oparte na FIDO2/WebAuthn wiążą uwierzytelnianie z~usługą. Podczas reakcji IT zabezpiecza logi, resetuje hasło i~sprawdza, czy aplikacje unieważniły własne sesje. Przed przywróceniem dostępu weryfikuje zarejestrowane metody MFA.}
+\begin{frame}{Wnioski zespołu}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.55em}
+    \item \textbf{Cechy zagrożenia.} Atak nie łamie MFA, lecz wykorzystuje decyzję użytkownika: wystarczy znane hasło i~jedna pomyłkowa akceptacja.
+    \item \textbf{Warunki zwiększające ryzyko.} Prosta akceptacja push, socjotechnika telefoniczna towarzysząca powiadomieniom i~duże uprawnienia konta.
+    \item \textbf{Ograniczanie i~wykrywanie.} Priorytet to FIDO2/WebAuthn, najpierw dla kont uprzywilejowanych; dopasowanie liczby jest środkiem przejściowym. Sygnał alarmowy: zgłoszenie użytkownika lub udane logowanie po serii żądań MFA.
+    \item \textbf{Ograniczenia analizy.} Opieramy się na publicznych opisach incydentów Cisco i~Uber, a~skutki oceniamy dla przykładowego konta. Skuteczność zabezpieczeń trzeba sprawdzić w~działającej organizacji.
+  \end{enumerate}
+  \note{Tomasz Solarz. Odpowiadamy na cztery pytania: cechy zagrożenia, warunki ryzyka, ograniczanie i~wykrywanie oraz ograniczenia analizy. Skuteczność wdrożenia można ocenić, sprawdzając, czy konta używają docelowej metody, czy wciąż dopuszczają prostą akceptację push i~czy zgłoszenia trafiają do obsługi.}
 \end{frame}
 
 \section{Źródła}
@@ -182,26 +180,13 @@
   \note{Tomasz Solarz. Wskaż role źródeł: MITRE klasyfikuje technikę, Cisco opisuje incydent, Microsoft dokumentuje swoje rozwiązania, NIST określa kryteria odporności na phishing.}
 \end{frame}
 
-\begin{frame}{Dyskusja o~podejrzanym logowaniu}
-  Pracownik nie rozpoczynał logowania. W~fikcyjnym dzienniku jego konta widać trzy zdarzenia.
+\begin{frame}{Pytania i~dyskusja}
+  \centering
+  {\LARGE\color{CyberBurgundy} Pytania?}
+  \vspace{0.6cm}
 
-  \smallskip
-  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.13\textwidth}X@{}}
-    \toprule
-    10:03 & Odrzucono żądanie MFA.\\
-    10:04 & Żądanie MFA wygasło.\\
-    10:06 & Udane logowanie z~urządzenia wcześniej niewidzianego dla konta.\\
-    \bottomrule
-  \end{tabularx}
-
-  \medskip
-  \small
-  \begin{description}[Andrzej Machnik]
-    \item[Wiktor Jarosz] Jak powinien zareagować użytkownik?
-    \item[Andrzej Machnik] Który wpis zmienia priorytet sprawy i~dlaczego?
-    \item[Tomasz Solarz] Które zabezpieczenie warto wdrożyć w~pierwszej kolejności?
-  \end{description}
-  \note{Najpierw poproście grupę o~odpowiedzi. Wiktor: odrzucić żądanie i~zgłosić je znanym kanałem IT. Andrzej: udane logowanie po serii żądań uzasadnia pilne sprawdzenie sesji i~aktywności. Potwierdzenie przejęcia wymaga weryfikacji tych danych. Tomasz: dla kont o~dużych uprawnieniach priorytetem jest FIDO2/WebAuthn. Dopytaj, jak sprawdzić, czy polityka kont nadal dopuszcza prostą akceptację push.}
+  {\large Zapraszamy do dyskusji.}
+  \note{Cały zespół. Odpowiadamy na pytania słuchaczy.}
 \end{frame}
 
 \begin{frame}[plain]
