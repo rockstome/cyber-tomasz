@@ -1,0 +1,173 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{Simple}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{CyberGreen}{HTML}{15803D}
+\definecolor{CyberForest}{HTML}{166534}
+\definecolor{CyberPale}{HTML}{EAF7EE}
+\definecolor{CyberText}{HTML}{292525}
+
+% Spójna kolorystyka zielona
+\setbeamercolor{normal text}{fg=CyberText,bg=white}
+\setbeamercolor{structure}{fg=CyberGreen}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{frametitle}{fg=CyberForest,bg=white}
+\setbeamercolor{section in toc}{fg=CyberForest}
+\setbeamercolor{item}{fg=CyberGreen}
+\setbeamercolor{subitem}{fg=CyberGreen}
+\setbeamercolor{enumerate item}{fg=CyberGreen}
+\setbeamercolor{alerted text}{fg=CyberGreen}
+\setbeamercolor{block title}{fg=white,bg=CyberForest}
+\setbeamercolor{block body}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title alerted}{fg=white,bg=CyberGreen}
+\setbeamercolor{block body alerted}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title example}{fg=white,bg=CyberForest}
+\setbeamercolor{block body example}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{palette primary}{fg=white,bg=CyberGreen}
+\setbeamercolor{palette secondary}{fg=white,bg=CyberForest}
+\setbeamercolor{palette tertiary}{fg=white,bg=CyberForest}
+\setbeamercolor{footline}{fg=CyberForest,bg=white}
+\setbeamercolor{navigation symbols}{fg=CyberGreen}
+\hypersetup{colorlinks=true,urlcolor=CyberGreen,linkcolor=CyberForest,citecolor=CyberGreen}
+
+\title[Projekt zespołowy]{Cyberbezpieczeństwo}
+\subtitle{Moduł 3: Projekt zespołowy}
+\author[Aldona Rosner; Adrian Kapczyński]{Aldona Rosner; Adrian Kapczyński}
+\institute[PŚ]{Wydział Matematyki Stosowanej\\Politechnika Śląska}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Plan prezentacji}
+    \tableofcontents
+\end{frame}
+
+\section{Wprowadzenie}
+\begin{frame}{Cel i zakres projektu}
+    \begin{itemize}
+        \item Przedstaw wybrany temat projektu oraz problem z zakresu cyberbezpieczeństwa.
+        \item Określ cel, zakres, założenia i oczekiwane rezultaty praktyczne.
+        \item Wyjaśnij znaczenie rozwiązania i sposób oceny jego działania.
+        \item Przedstaw skład zespołu oraz podział ról i odpowiedzialności.
+    \end{itemize}
+\end{frame}
+
+\section{Założenia i projekt rozwiązania}
+\begin{frame}{Założenia projektowe}
+    \begin{block}{Problem i cel}
+        Opisz problem, który rozwiązujecie, oraz mierzalny rezultat projektu.
+    \end{block}
+    \begin{alertblock}{Wymagania i ograniczenia}
+        Wskaż wymagania funkcjonalne, zasoby, ograniczenia techniczne i zasady bezpieczeństwa testów.
+    \end{alertblock}
+    \begin{exampleblock}{Kryteria sukcesu}
+        Zdefiniuj, po czym będzie można stwierdzić, że demonstrator działa poprawnie.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Architektura i podział prac}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Architektura}
+        \begin{enumerate}
+            \item Komponenty i zależności.
+            \item Technologie i narzędzia.
+            \item Środowisko uruchomieniowe.
+        \end{enumerate}
+        \column{0.48\textwidth}
+        \textbf{Organizacja zespołu}
+        \begin{itemize}
+            \item Role i zakres odpowiedzialności.
+            \item Etapy i kamienie milowe.
+            \item Plan integracji i testów.
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+\section{Realizacja projektu}
+\begin{frame}{Przebieg realizacji}
+    \begin{enumerate}
+        \item Przygotuj własne lub autoryzowane środowisko laboratoryjne.
+        \item Zbuduj, zainstaluj lub skonfiguruj rozwiązanie.
+        \item Udokumentuj istotne decyzje i etapy wykonania.
+        \item Przeprowadź testy według wcześniej przyjętych kryteriów.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Demonstracja rozwiązania}
+    \begin{block}{Pokaz praktyczny}
+        Zaprezentuj działający prototyp, konfigurację, skrypt, symulację lub inne rozwiązanie wypracowane przez zespół.
+    \end{block}
+    \begin{itemize}
+        \item Pokaż najważniejszy scenariusz działania.
+        \item Omów obserwacje i udowodnij osiągnięcie celu.
+        \item Jeśli demonstracja na żywo nie jest możliwa, użyj nagrania lub zrzutów ekranu.
+    \end{itemize}
+    % \includegraphics[width=0.75\linewidth]{demonstrator.png}
+\end{frame}
+
+\section{Wyniki i ocena}
+\begin{frame}{Wyniki testów}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lll}
+            \toprule
+            \textbf{Kryterium} & \textbf{Wynik} & \textbf{Ocena} \\
+            \midrule
+            Funkcja podstawowa & Uzupełnij & Uzupełnij \\
+            Scenariusz testowy & Uzupełnij & Uzupełnij \\
+            Ograniczenia & Uzupełnij & Uzupełnij \\
+            \bottomrule
+        \end{tabular}
+        \caption{Przykładowa tabela weryfikacji demonstratora}
+    \end{table}
+\end{frame}
+
+\section{Wnioski}
+\begin{frame}{Wnioski zespołu}
+    \begin{enumerate}
+        \item Czy udało się osiągnąć cel projektu? Jak to zweryfikowano?
+        \item Jakie były najważniejsze rezultaty praktyczne?
+        \item Jakie trudności i ograniczenia wystąpiły podczas realizacji?
+        \item Jakie dalsze usprawnienia lub rozszerzenia proponujecie?
+    \end{enumerate}
+\end{frame}
+
+\section{Źródła}
+\begin{frame}{Bibliografia i dokumentacja}
+    \small
+    \begin{thebibliography}{99}
+        \bibitem{nist} NIST, \emph{Cybersecurity Framework}, \url{https://www.nist.gov/cyberframework}.
+        \bibitem{owasp} OWASP, \emph{Web Security Testing Guide}, \url{https://owasp.org/www-project-web-security-testing-guide/}.
+        \bibitem{cisa} CISA, \emph{Cybersecurity Performance Goals}, \url{https://www.cisa.gov/cross-sector-cybersecurity-performance-goals}.
+    \end{thebibliography}
+    \vspace{0.3cm}
+    \footnotesize Wstaw źródła rzeczywiście wykorzystane w projekcie, w tym dokumentację narzędzi i repozytoria.
+\end{frame}
+
+\begin{frame}{Pytania i dyskusja}
+    \centering
+    {\LARGE\color{CyberForest} Pytania?}
+    \vspace{0.6cm}
+
+    {\large Zapraszamy do dyskusji.}
+\end{frame}
+
+\begin{frame}[plain]
+    \centering
+    {\Huge\bfseries\color{CyberGreen} Dziękujemy!}
+\end{frame}
+
+\end{document}
