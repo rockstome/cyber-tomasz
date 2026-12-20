@@ -84,19 +84,17 @@ Sprawdzono także dostęp awaryjny przy użyciu kodu odzyskiwania.
 \subsection{Zespół projektowy}
 
 \begin{description}
-  \item[\osobamfa] — wprowadza pojęcia passkey, WebAuthn i FIDO2.
-  Sprawdził wszystkie ścieżki dostępu, w tym obie ścieżki WebAuthn,
-  logowanie z TOTP oraz odzyskanie dostępu do konta po utracie
-  drugiego składnika (T6). Zweryfikował też wpisy w historii.
-  \item[\autoraplikacji] — wykonanie aplikacji demonstracyjnej
-  oraz przedstawienie jej architektury i sposobu obsługi kluczy
-  dostępu.
-  \item[\osobawebauthn] — sprawdził rejestrację klucza i obie
-  ścieżki WebAuthn (T1--T3) z użyciem zewnętrznego klucza
-  sprzętowego YubiKey. Przygotował sprawozdanie i prezentację.
-  Prowadzi pokaz, omawia przebieg logowania każdą metodą i wskazuje
-  różnice.
+  \item[\autoraplikacji] — wykonanie aplikacji AuthLab i~testy
+  jednostkowe.
+  \item[\osobawebauthn] — architektura rozwiązania i~dokumentacja
+  projektu.
+  \item[\osobamfa] — testy manualne, w~tym próby T1--T6: rejestracja
+  klucza, ścieżki logowania WebAuthn i~TOTP, dostęp awaryjny
+  i~wpisy w~historii, oraz testy end-to-end z~Playwright.
 \end{description}
+
+\noindent Wspólnie zespół wybrał temat projektu oraz przeprowadził
+wstępną analizę wymagań i~zakresu projektu.
 
 \clearpage
 \section{Założenia projektowe}
@@ -118,9 +116,8 @@ bezpieczeństwa ma pozwalać rozróżnić te ścieżki.
 
 \subsection{Środowisko, plan i kryteria sukcesu}
 
-Prace objęły wykonanie obsługi WebAuthn, sprawdzenie ścieżek
-logowania i dostępu awaryjnego oraz przygotowanie pokazu na
-podstawie wyników. Próby wykonano lokalnie na kontach testowych.
+Prace objęły wykonanie aplikacji z~obsługą WebAuthn, testy ścieżek
+logowania i dostępu awaryjnego oraz dokumentację wyników. Próby wykonano lokalnie na kontach testowych.
 Użyto zgodnej przeglądarki, uwierzytelniacza i aplikacji
 generującej kody TOTP. Tabela \ref{tab:kryteria} podaje kryteria
 dla poszczególnych prób.
@@ -222,7 +219,7 @@ python -m pip install -r requirements.txt
 
 \noindent Ustawić klucz szyfrowania TOTP według README. Następnie
 uruchomić aplikację w profilu bezpieczeństwa \texttt{HIGH}.
-Opcja logowania bez hasła jest potrzebna do pokazu passkey.
+Opcja logowania bez hasła jest potrzebna do próby T2.
 
 \begin{verbatim}
 export SECURITY_LEVEL=high
@@ -235,41 +232,22 @@ python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 \
 \noindent W przeglądarce otworzyć \url{http://localhost:8000}.
 WebAuthn wymaga adresu zgodnego z konfiguracją usługi.
 
-\subsection{Przebieg demonstracji}
-
-Pokaz prowadzi \osobawebauthn. Najpierw przedstawia rejestrację
-klucza i logowanie bez hasła, a potem pokazuje wybór drugiego
-składnika po podaniu hasła. Przebieg można też omówić na
-podstawie zrzutów z prób.
-
-\begin{enumerate}
-  \item Utworzyć konto testowe i zalogować się po raz pierwszy.
-  W panelu wybrać zarządzanie kluczami dostępu i dodać passkey,
-  potwierdzając operację zgodnie z komunikatami.
-  \item W razie przekierowania zalogować się ponownie i sprawdzić,
-  czy klucz widnieje na liście. Wylogować się, a na ekranie
-  logowania wybrać klucz dostępu. Potwierdzić operację na
-  urządzeniu i sprawdzić, czy otwiera się właściwe konto.
-  \item Po wylogowaniu podać hasło i dokończyć logowanie
-  przez WebAuthn. Zwrócić uwagę, że klucz potwierdza dostęp
-  po sprawdzeniu hasła.
-  \item Włączyć TOTP na koncie testowym i po ponownym podaniu
-  hasła wybrać kod TOTP jako drugi składnik. Sprawdzić dostęp
-  do panelu i porównać wpisy dla trzech ścieżek w historii.
-  \item W panelu konta z aktywnym MFA wygenerować zestaw kodów
-  odzyskiwania, zapisać go i wylogować się. W scenariuszu utraty
-  drugiego składnika podać hasło i użyć jednego z zapisanych kodów.
-  Sprawdzić dostęp do panelu i wpis o logowaniu awaryjnym.
-\end{enumerate}
-
 \clearpage
 \subsection{Testy automatyczne}
 
 Wszystkie testy regresji zakończyły się bez błędów.
-Zaliczono 1068 testów Pythona i 72 testy JavaScript.
+Zaliczono 1028 testów Pythona i 72 testy JavaScript.
 Działanie WebAuthn w przeglądarce sprawdzano również
 w Chromium z Playwright i wirtualnym uwierzytelniaczem
 \cite{playwright,repo}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth,trim=44bp 0bp 0bp 110bp,clip]{testy.png}
+\caption{Wynik testów JavaScript (72 zaliczone) i~testów Pythona
+(1028 zaliczonych)}
+\label{fig:testy}
+\end{figure}
 
 \subsection{Wyniki prób zespołu}
 
@@ -287,16 +265,16 @@ w historii.
 
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\begin{tabularx}{\linewidth}{@{}l Y l@{}}
 \toprule
-Nr & Autor zrzutu & Obserwacja & Zrzut z próby\\
+Nr & Obserwacja & Zrzut z próby\\
 \midrule
-T1 & \osobawebauthn & Klucz YubiKey pojawił się w panelu konta. & Rys.~\ref{fig:t1} \\
-T2 & \osobawebauthn & Po logowaniu bez hasła otworzył się panel, a w historii zapisano metodę ,,Klucz dostępu (bez hasła)''. & Rys.~\ref{fig:t1}, \ref{fig:historia} \\
-T3 & \osobawebauthn & Po haśle aplikacja zażądała potwierdzenia kluczem. W historii zapisano pomyślne logowanie WebAuthn. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
-T4 & \osobamfa & Po haśle aplikacja zażądała kodu, a poprawne logowanie zapisano z metodą TOTP. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
-T5 & \osobamfa & W historii można rozróżnić passkey bez hasła, WebAuthn po haśle i TOTP. & Rys.~\ref{fig:historia} \\
-T6 & \osobamfa & Po wpisaniu hasła i kodu odzyskiwania otworzył się panel. Historia odnotowała pomyślne logowanie awaryjne. & Rys.~\ref{fig:odzyskanie}, \ref{fig:historia} \\
+T1 & Klucz YubiKey pojawił się w panelu konta. & Rys.~\ref{fig:t1} \\
+T2 & Po logowaniu bez hasła otworzył się panel, a w historii zapisano metodę ,,Klucz dostępu (bez hasła)''. & Rys.~\ref{fig:t1}, \ref{fig:historia} \\
+T3 & Po haśle aplikacja zażądała potwierdzenia kluczem. W historii zapisano pomyślne logowanie WebAuthn. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
+T4 & Po haśle aplikacja zażądała kodu, a poprawne logowanie zapisano z metodą TOTP. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
+T5 & W historii można rozróżnić passkey bez hasła, WebAuthn po haśle i TOTP. & Rys.~\ref{fig:historia} \\
+T6 & Po wpisaniu hasła i kodu odzyskiwania otworzył się panel. Historia odnotowała pomyślne logowanie awaryjne. & Rys.~\ref{fig:odzyskanie}, \ref{fig:historia} \\
 \bottomrule
 \end{tabularx}
 \caption{Wyniki prób z 16 grudnia 2026 r.}
