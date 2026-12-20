@@ -1,0 +1,168 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{Simple}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{CyberBlue}{HTML}{2464AD}
+\definecolor{CyberNavy}{HTML}{173D70}
+\definecolor{CyberPale}{HTML}{E8F2FC}
+\definecolor{CyberText}{HTML}{292525}
+
+% Nadpisanie barw motywu Simple
+\setbeamercolor{normal text}{fg=CyberText,bg=white}
+\setbeamercolor{structure}{fg=CyberBlue}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{frametitle}{fg=CyberNavy,bg=white}
+\setbeamercolor{section in toc}{fg=CyberNavy}
+\setbeamercolor{item}{fg=CyberBlue}
+\setbeamercolor{subitem}{fg=CyberBlue}
+\setbeamercolor{enumerate item}{fg=CyberBlue}
+\setbeamercolor{alerted text}{fg=CyberBlue}
+\setbeamercolor{block title}{fg=white,bg=CyberNavy}
+\setbeamercolor{block body}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title alerted}{fg=white,bg=CyberBlue}
+\setbeamercolor{block body alerted}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title example}{fg=white,bg=CyberNavy}
+\setbeamercolor{block body example}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{palette primary}{fg=white,bg=CyberBlue}
+\setbeamercolor{palette secondary}{fg=white,bg=CyberNavy}
+\setbeamercolor{palette tertiary}{fg=white,bg=CyberNavy}
+\setbeamercolor{footline}{fg=CyberNavy,bg=white}
+\setbeamercolor{navigation symbols}{fg=CyberBlue}
+\hypersetup{colorlinks=true,urlcolor=CyberBlue,linkcolor=CyberNavy,citecolor=CyberBlue}
+
+\title[Ochrona]{Cyberbezpieczeństwo}
+\subtitle{Moduł 2: Ochrona}
+\author[Aldona Rosner; Adrian Kapczyński]{Aldona Rosner; Adrian Kapczyński}
+\institute[PŚ]{Wydział Matematyki Stosowanej\\Politechnika Śląska}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+\end{frame}
+
+\begin{frame}{Plan prezentacji}
+    \tableofcontents
+\end{frame}
+
+\section{Wprowadzenie}
+\begin{frame}{Cel i zakres prac}
+    \begin{itemize}
+        \item Wybierz rozwiązanie służące ochronie systemów, danych lub sieci.
+        \item Wyjaśnij, przed jakimi zagrożeniami chroni wybrane rozwiązanie.
+        \item Określ środowisko laboratoryjne i kryteria oceny skuteczności.
+        \item Zaplanuj instalację, konfigurację oraz bezpieczne testy.
+    \end{itemize}
+\end{frame}
+
+\section{Charakterystyka rozwiązania ochronnego}
+\begin{frame}{Zasada działania i zastosowania}
+    \begin{block}{Rozwiązanie}
+        Opisz wybrane narzędzie lub mechanizm ochronny, jego przeznaczenie oraz podstawowe funkcje.
+    \end{block}
+    \begin{alertblock}{Ograniczenia}
+        Wskaż zagrożenia, których rozwiązanie nie eliminuje, i wymagania jego poprawnego stosowania.
+    \end{alertblock}
+    \begin{exampleblock}{Przykład zastosowania}
+        Przedstaw typową konfigurację oraz sytuację, w której rozwiązanie zwiększa poziom bezpieczeństwa.
+    \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Architektura środowiska testowego}
+    \begin{columns}[T]
+        \column{0.48\textwidth}
+        \textbf{Składniki}
+        \begin{enumerate}
+            \item System lub usługa podlegająca ochronie.
+            \item Narzędzie i jego konfiguracja.
+            \item Źródła danych testowych.
+        \end{enumerate}
+        \column{0.48\textwidth}
+        \textbf{Plan weryfikacji}
+        \begin{itemize}
+            \item Stan przed wdrożeniem.
+            \item Konfiguracja zabezpieczeń.
+            \item Testy i rejestracja wyników.
+        \end{itemize}
+    \end{columns}
+\end{frame}
+
+\section{Praca laboratoryjna i wyniki}
+\begin{frame}{Realizacja eksperymentu}
+    \begin{enumerate}
+        \item Przygotuj odizolowane lub autoryzowane środowisko testowe.
+        \item Zainstaluj i skonfiguruj wybrane rozwiązanie.
+        \item Przeprowadź powtarzalne testy działania zabezpieczenia.
+        \item Zapisz wyniki, obserwacje oraz zrzuty ekranu.
+    \end{enumerate}
+\end{frame}
+
+\begin{frame}{Ocena skuteczności ochrony}
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lll}
+            \toprule
+            \textbf{Test} & \textbf{Obserwacja} & \textbf{Ocena} \\
+            \midrule
+            Stan początkowy & Uzupełnij & Uzupełnij \\
+            Po wdrożeniu & Uzupełnij & Uzupełnij \\
+            Test ograniczeń & Uzupełnij & Uzupełnij \\
+            \bottomrule
+        \end{tabular}
+        \caption{Przykładowe zestawienie wyników laboratoryjnych}
+    \end{table}
+\end{frame}
+
+\begin{frame}{Demonstracja działania}
+    \centering
+    \begin{block}{Materiał demonstracyjny}
+        Wstaw schemat środowiska, fragment konfiguracji, zanonimizowane zrzuty ekranu lub wykres wyników testów. Wyjaśnij, co potwierdzają obserwacje.
+    \end{block}
+    % \includegraphics[width=0.78\linewidth]{wyniki.png}
+\end{frame}
+
+\section{Wnioski}
+\begin{frame}{Wnioski zespołu}
+    \begin{enumerate}
+        \item Jakie zagrożenia ogranicza zastosowane rozwiązanie?
+        \item Czy testy potwierdziły oczekiwane działanie zabezpieczenia?
+        \item Jakie trudności i ograniczenia zaobserwowano?
+        \item Co należałoby zmienić przed wdrożeniem produkcyjnym?
+    \end{enumerate}
+\end{frame}
+
+\section{Źródła}
+\begin{frame}{Bibliografia}
+    \small
+    \begin{thebibliography}{99}
+        \bibitem{nist} NIST, \emph{Cybersecurity Framework}, \url{https://www.nist.gov/cyberframework}.
+        \bibitem{owasp} OWASP, \emph{Cheat Sheet Series}, \url{https://cheatsheetseries.owasp.org/}.
+        \bibitem{learn} Microsoft, \emph{Microsoft Learn}, \url{https://learn.microsoft.com/}.
+    \end{thebibliography}
+    \vspace{0.3cm}
+    \footnotesize Uzupełnij o dokumentację producenta oraz źródła faktycznie wykorzystane podczas pracy.
+\end{frame}
+
+\begin{frame}{Pytania i dyskusja}
+    \centering
+    {\LARGE\color{CyberNavy} Pytania?}
+    \vspace{0.6cm}
+
+    {\large Zapraszamy do dyskusji.}
+\end{frame}
+
+\begin{frame}[plain]
+    \centering
+    {\Huge\bfseries\color{CyberBlue} Dziękujemy!}
+\end{frame}
+
+\end{document}

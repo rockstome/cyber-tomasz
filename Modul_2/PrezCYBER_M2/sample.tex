@@ -54,22 +54,25 @@
 \end{frame}
 
 \begin{frame}{Plan prezentacji}
-  \begin{enumerate}
-    \setlength{\itemsep}{0.35em}
-    \item Zagrożenie dla kontrolera domeny i porównanie rozwiązań MFA\hfill{\scriptsize\color{CyberNavy} slajdy~3--5}\\
-          {\footnotesize\bfseries\color{CyberNavy}Wiktor Jarosz}
-    \item Konfiguracja konektora, rejestracja i pierwszy test\hfill{\scriptsize\color{CyberNavy} slajdy~6--7}\\
-          {\footnotesize\bfseries\color{CyberNavy}Andrzej Machnik}
-    \item Wyniki logowania, dziennik, raport, Push i kod offline\hfill{\scriptsize\color{CyberNavy} slajdy~8--11}\\
-          {\footnotesize\bfseries\color{CyberNavy}Tomasz Solarz}
-    \item MFA Fatigue i zalecane metody MFA\hfill{\scriptsize\color{CyberNavy} slajdy~12--13}\\
-          {\footnotesize\bfseries\color{CyberNavy}Andrzej Machnik i Tomasz Solarz (12), Tomasz Solarz (13)}
-    \item Bibliografia\hfill{\scriptsize\color{CyberNavy} slajd~14}
-    \item Pytania i dyskusja\hfill{\scriptsize\color{CyberNavy} slajd~15}
-  \end{enumerate}
+  \tableofcontents
+  \note{Podział: Wiktor Jarosz -- slajdy 3--6 (zasada działania, zagrożenie, porównanie rozwiązań), Andrzej Machnik -- slajdy 7--8 (konfiguracja konektora, rejestracja i pierwszy test), Tomasz Solarz -- slajdy 9--12 (wyniki, dziennik, raport, Push i kod offline), Andrzej Machnik i Tomasz Solarz -- slajd 13 (MFA Fatigue), Tomasz Solarz -- slajd 14 (zalecane metody), cały zespół -- slajd 15 (wnioski zespołu).}
 \end{frame}
 
 \section{Wprowadzenie}
+\begin{frame}{Zasada działania i~zastosowania}
+  \small
+  \begin{block}{Rozwiązanie}
+    Rublon MFA for Windows Logon \& RDP: konektor na Windows po poprawnym haśle wymaga drugiego składnika, np. Mobile Push, kodu QR lub TOTP z~Rublon Authenticator albo klucza FIDO lub karty RFID. Integrację i~dzienniki obsługuje Rublon Admin Console.
+  \end{block}
+  \begin{alertblock}{Ograniczenia}
+    Push wymaga łączności i~jest podatny na MFA Fatigue. Tryb offline działa tylko po wcześniejszej rejestracji i~synchronizacji. Trzeba przygotować procedurę odzyskania dostępu do DC.
+  \end{alertblock}
+  \begin{exampleblock}{Przykład zastosowania}
+    Hasło administratora domeny wycieka po phishingu. Logowanie lokalne, RDP i~monit UAC na DC wymagają jeszcze potwierdzenia na zarejestrowanym telefonie, więc samo hasło nie daje dostępu.
+  \end{exampleblock}
+  \note{Wiktor. Wyjaśnij, gdzie działa konektor i~co sprawdza po haśle. Zaznacz, że MFA nie usuwa ryzyka socjotechniki przy Push i~wymaga przygotowanej procedury awaryjnej.}
+\end{frame}
+
 \begin{frame}{Zagrożenie dla kontrolera domeny}
   \begin{block}{Chroniony zasób}
     Sesja Windows na laboratoryjnym kontrolerze domeny \texttt{NWTRADERS}.
@@ -224,7 +227,7 @@
 
 \begin{frame}{MFA Fatigue w badanej konfiguracji}
   \begin{block}{Nawiązanie do modułu 1}
-    W próbie laboratoryjnej Tomasz otrzymał serię powiadomień Mobile Push o uwierzytelnianiu inicjowanym przez Andrzeja.
+    W próbie laboratoryjnej przetestowaliśmy inicjowanie serii powiadomień push.
   \end{block}
   \begin{itemize}
     \item Powtarzające się monity zwiększają ryzyko omyłkowego zatwierdzenia.
@@ -241,6 +244,18 @@
     \item \textbf{Konta uprzywilejowane.} Preferujemy klucze FIDO2. Rublon obsługuje też RFID. Dodanie uwierzytelniacza powinno wymagać zgody administratora.
   \end{itemize}
   \note{Tomasz. Oceń wygodę, ograniczenia i procedurę awaryjną. Źródła: rublon.com/doc/rdp/ i NIST SP 800-63B-4.}
+\end{frame}
+
+\begin{frame}{Wnioski zespołu}
+  \small
+  \begin{enumerate}
+    \setlength{\itemsep}{0.5em}
+    \item \textbf{Ograniczane zagrożenie.} Przejęcie hasła administratora domeny: samo hasło nie otwiera sesji lokalnej, RDP ani monitu UAC na DC.
+    \item \textbf{Potwierdzenie działania.} Zatwierdzony Push dał dostęp, odrzucony go zablokował. QR zadziałał online, a~TOTP umożliwił logowanie offline.
+    \item \textbf{Trudności i~ograniczenia.} Push wymagał nadania uprawnienia do powiadomień. Logowanie offline nie trafia do dziennika w~konsoli. Test objął jeden kontroler i~jedno konto.
+    \item \textbf{Zmiany przed produkcją.} Klucze FIDO2 dla administratorów, rejestracja uwierzytelniaczy zatwierdzana przez administratora, sprawdzona blokada przy niedostępnej weryfikacji i~przećwiczone odzyskanie dostępu.
+  \end{enumerate}
+  \note{Cały zespół. Odpowiadamy na cztery pytania: jakie zagrożenie ograniczamy, co potwierdziły testy, jakie były trudności i~co zmienić przed wdrożeniem produkcyjnym. Plan Free obejmuje jedno konto, więc wdrożenie dla całej domeny wymaga planu płatnego.}
 \end{frame}
 
 \section{Źródła}
