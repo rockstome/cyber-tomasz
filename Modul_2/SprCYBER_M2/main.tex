@@ -1,0 +1,325 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[polish]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\selectlanguage{polish}
+\usepackage{graphicx}
+\usepackage[pass]{geometry}
+\usepackage{booktabs,tabularx,array,float,longtable}
+\usepackage{csquotes}
+\usepackage[backend=bibtex,style=numeric,sorting=none]{biblatex}
+\usepackage[hidelinks]{hyperref}
+\addbibresource{bib.bib}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\hypersetup{
+  pdftitle={Moduł 2. Ochrona logowania do Windows za pomocą MFA},
+  pdfauthor={Wiktor Jarosz, Andrzej Machnik, Tomasz Solarz}
+}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\pagenumbering{gobble}
+\newgeometry{left=37mm,right=37mm,top=39mm,bottom=47mm}
+\thispagestyle{empty}
+\begin{center}
+  \includegraphics[width=82mm]{media/ps-logo.png}\par
+  \vspace{9mm}
+  Sprawozdanie z modułu nr 2\par
+  \vspace{3mm}
+  CYBER 2026/2027\par
+  \vspace{6mm}
+  {\large\bfseries Cyberbezpieczeństwo\par}
+  \vspace{2mm}
+  \parbox[t][8mm][t]{\linewidth}{\centering\strut \par}\par
+  \vspace{2mm}
+  \parbox[t][25mm][t]{\linewidth}{%
+    \centering
+    {\large\bfseries Ochrona logowania do Windows za pomocą MFA\par}
+    \vspace{2mm}
+    Rublon MFA i Cisco Duo\par
+  }\par
+\end{center}
+\begin{flushright}
+  Kierunek: Informatyka\par
+  \vspace{3mm}
+  Członkowie zespołu:\par
+  \textit{Wiktor Jarosz\\Andrzej Machnik\\Tomasz Solarz}\par
+\end{flushright}
+\vfill
+{\centering Gliwice, 2026/2027\par}
+\restoregeometry
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+
+
+\section{Wprowadzenie}
+
+\subsection{Założenia dotyczące zadania laboratoryjnego}
+
+Chronionym zasobem był dostęp do sesji Windows na laboratoryjnym kontrolerze domeny Active Directory (DC). Testy przeprowadziliśmy na koncie administratora domeny \texttt{NWTRADERS\textbackslash Administrator}. Rozpatrywane zagrożenie to przejęcie hasła tego konta, np. wskutek phishingu. Uzyskanie dostępu do sesji z tak szerokimi uprawnieniami mogłoby pozwolić m.in. na zmianę konfiguracji domeny, modyfikację kont i uprawnień użytkowników.
+
+Jako zabezpieczenie wybraliśmy uwierzytelnianie wieloskładnikowe (MFA). Pierwszym czynnikiem było hasło do konta Windows, a drugim zarejestrowany telefon z aplikacją Rublon Authenticator. W zależności od metody telefon służył do zatwierdzenia powiadomienia, zeskanowania kodu QR wyświetlonego w oknie logowania albo wygenerowania jednorazowego kodu TOTP \cite{rublonwindows,rublonpush}.
+
+\subsection{Cel i kryteria oceny}
+
+Porównaliśmy Rublon MFA i Cisco Duo na podstawie dokumentacji. W laboratorium porównaliśmy logowanie przed instalacją Rublon i po włączeniu MFA. Kryterium dla próby z powiadomieniem mobilnym było uzyskanie dostępu po zatwierdzeniu oraz zablokowanie dostępu po odrzuceniu, przy poprawnym haśle w obu przypadkach. Dodatkowo sprawdziliśmy, czy można uwierzytelnić się przez zeskanowanie kodu QR i czy kod TOTP umożliwi logowanie w skonfigurowanym trybie offline.
+
+Wyniki weryfikowaliśmy na podstawie zachowania okna logowania oraz dziennika Rublon. Dla próby offline wykorzystaliśmy zrzut formularza i obserwację zespołu. Test obejmował jeden kontroler i jedno konto w środowisku laboratoryjnym.
+
+\newpage
+\section{Rozwinięcie}
+
+\subsection{Porównanie rozwiązań i wybór narzędzia}
+
+\begingroup
+\small
+\renewcommand{\arraystretch}{1.13}
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{@{}p{.16\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}>{\raggedright\arraybackslash}p{.39\textwidth}@{}}
+\caption{Zakres rozwiązań według dokumentacji i cenników producentów z 17 grudnia 2026 r.}\\
+\toprule
+Kryterium & \textbf{Rublon MFA} & \textbf{Cisco Duo} \\
+\midrule
+\endfirsthead
+\toprule
+Kryterium & \textbf{Rublon MFA} & \textbf{Cisco Duo} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Logowanie w labie &
+Windows Logon \& RDP dla sesji lokalnych i zdalnych. &
+Duo Authentication for Windows Logon dla sesji lokalnych i RDP. \\
+Pozostałe integracje &
+M.in. RD Gateway, Linux SSH, sieci VPN (np. OpenVPN i Cisco) oraz aplikacje SAML. &
+M.in. Duo Unix (SSH), sieci VPN (np. Cisco i OpenVPN), dostęp do usług wewnętrznych przez Duo Network Gateway oraz aplikacje SAML i OIDC przez Duo SSO. \\
+Metody w integracji Windows &
+Rublon Authenticator (Mobile Push, QR i TOTP), FIDO, RFID, YubiKey OTP, kod i łącze SMS, połączenie telefoniczne oraz łącze e-mail. &
+Duo Mobile (Duo Push, Verified Duo Push i kody), kody SMS, sprzętowe tokeny OTP (w tym YubiKey OTP), połączenie telefoniczne i kody awaryjne. Klucze U2F w tej integracji są obsługiwane offline. \\
+Tryb offline &
+TOTP, FIDO i RFID po rejestracji i synchronizacji. FIDO w gałęzi 5.x od 5.7.0 działa lokalnie, w gałęzi 6.x od 6.8.0 także z UAC i RDP z przekierowaniem WebAuthn. RFID obejmuje m.in. logowanie lokalne, RDP i UAC. &
+Od planu Essentials. Przy logowaniu hasłem dostępne są kody offline Duo Mobile i lokalnie klucze U2F. Dla wspieranych logowań bezhasłowych dostępna jest weryfikacja bliskości przez Bluetooth. \\
+Dzienniki i raporty &
+Dzienniki uwierzytelniania, aktywności, audytu i zdarzeń telefonicznych. Raport uwierzytelnień zestawia m.in. metody, aplikacje i odmowy. &
+Dzienniki uwierzytelniania, działań administratorów, aktywności i zdarzeń telefonicznych oraz raporty postępu wdrożenia i rejestracji. \\
+Koszt &
+Free obejmuje jedno chronione konto. Business od 15 licencji, bez publicznej stawki. Enterprise od 300 licencji, z umową indywidualną. &
+Free obejmuje do 10 użytkowników. Essentials, Advantage i Premier kosztują odpowiednio 3, 6 i 9 USD za użytkownika miesięcznie. \\
+Ograniczenia &
+Free bez m.in. polityk zapamiętanych urządzeń i geolokalizacji. SMS i połączenia wymagają osobnych środków. &
+Dla integracji Windows wymagana jest wcześniejsza rejestracja użytkownika i urządzenia. Verified Duo Push w Windows jest dostępny od planu Essentials. \\
+\end{longtable}
+\endgroup
+
+Zestawienie opiera się na katalogach integracji, instrukcjach dla Windows i dokumentacji raportowania obu producentów \cite{rublonwindows,rublonoffline,rublonintegrations,rublonconsole,rublonpricing,duowindows,duointegrations,duolog,duopricing}. W laboratorium wybraliśmy Rublon Free, ponieważ chroniliśmy jedno konto i mieliśmy dostęp do tego planu.
+
+\clearpage
+\subsection{Środowisko testowe i podział pracy}
+
+Badane środowisko obejmowało maszynę wirtualną Windows pełniącą rolę kontrolera domeny \texttt{NWTRADERS}, konektor Rublon MFA for Windows Logon and RDP oraz iPhone z aplikacją Rublon Authenticator. Próby wykonaliśmy 16 i 17 grudnia 2026 r.
+
+\begin{itemize}
+\item \textbf{Wiktor Jarosz} – analiza zagrożenia, porównanie Rublon i Cisco Duo, wprowadzenie i literatura.
+\item \textbf{Andrzej Machnik} – przygotowanie środowiska Windows, instalacja Rublona, konfiguracja polityki MFA.
+\item \textbf{Tomasz Solarz} – przeprowadzenie eksperymentu, dokumentacja wyników i logów, wnioski i rekomendacje.
+\end{itemize}
+
+Wszyscy uczestniczyli w instalacji, konfiguracji i testach. Andrzej wykonał konfigurację i przygotował dokumentację techniczną, w tym zrzuty i zapis dziennika. Tomasz opracował wyniki i wnioski na podstawie zebranego materiału.
+
+\subsection{Wykonanie doświadczenia z Rublon MFA}
+
+\subsubsection{Integracja w konsoli}
+
+W Rublon Admin Console utworzyliśmy aplikację \textit{Windows DC Test} typu \textit{Windows Logon \& RDP}. Na potrzeby doświadczenia włączyliśmy samodzielne zarządzanie uwierzytelniaczami, aby podczas logowania móc zarejestrować Rublon Authenticator z poziomu ekranu Rublon \cite{rublonwindows,rublonconsole}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{media/integracja.png}
+\caption{Typ integracji i włączona opcja samodzielnego zarządzania uwierzytelniaczami.}
+\label{fig:integracja}
+\end{figure}
+
+\clearpage
+\subsubsection{Instalacja i ustawienia konektora}
+
+Podczas instalacji przekazaliśmy konektorowi token systemu (\textit{System Token}) i tajny klucz (\textit{Secret Key}) skopiowane z konsoli. Dzięki nim konektor mógł połączyć się z właściwą integracją. Ekran z poświadczeniami celowo pominęliśmy przy wykonywaniu zrzutów.
+
+\begin{itemize}
+\item Wyłączyliśmy \textit{Prompt for MFA only for RDP logins}, aby objąć MFA sesje lokalne i RDP.
+\item Włączyliśmy \textit{Enable User Account Control (UAC) elevation protection}, aby wymagać MFA także przy monitach o podniesienie uprawnień objętych ochroną konektora. Na kontrolerze domeny pozwala to chronić czynności administracyjne wykonywane już w trakcie sesji. Zrzut z instalatora dokumentuje ustawienie.
+\item Włączyliśmy \textit{Enable offline authentication}, aby po symulowanej utracie łączności z usługą sprawdzić weryfikację na podstawie uprzednio zsynchronizowanych danych.
+\item Pozostawiliśmy domyślne \textit{Enable MFA for Windows Hello}. Badany kontroler korzystał w doświadczeniu z logowania hasłem.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.49\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[width=\linewidth]{media/konektor-opcje.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.49\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[width=\linewidth]{media/konektor-koniec.png}
+\end{minipage}
+\caption{Ustawienia konektora i opcja \textit{Test MFA} na ekranie kończącym instalację.}
+\label{fig:konektor}
+\end{figure}
+
+\clearpage
+\subsubsection{Rejestracja uwierzytelniacza i pierwsza weryfikacja}
+
+Z okna Rublon wybraliśmy \textit{Zarządzaj uwierzytelniaczami} i dodaliśmy aplikację Rublon Authenticator jako uwierzytelniacz konta testowego. Po rejestracji telefonu przeprowadziliśmy test \textit{Test MFA} z kodem TOTP. Instalator wyświetlił potwierdzenie pomyślnego uwierzytelnienia. Była to weryfikacja konfiguracji przed uruchomieniem Mobile Push.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.49\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[width=\linewidth]{media/rejestracja-menu.png}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.49\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[width=\linewidth]{media/rejestracja-aplikacja.png}
+\end{minipage}
+\caption{Wejście do zarządzania uwierzytelniaczami i wybór aplikacji Rublon Authenticator.}
+\label{fig:rejestracja}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{.52\linewidth}
+\centering
+\includegraphics[width=\linewidth]{media/test-metody.png}
+\end{minipage}
+\hfill
+\begin{minipage}[c]{.40\linewidth}
+\centering
+\includegraphics[width=\linewidth]{media/test-sukces.png}
+\end{minipage}
+\caption{Ekran wyboru metody i potwierdzenie pierwszego testu MFA.}
+\label{fig:testtotp}
+\end{figure}
+
+\subsubsection{Uruchomienie Mobile Push}
+
+Mobile Push był początkowo niedostępny. Sprawdziliśmy globalną politykę MFA, a funkcja \textit{Sprawdź stan aplikacji} w Rublon Authenticator wykazała brak uprawnienia do powiadomień. Po jego nadaniu i ponownym uruchomieniu aplikacji Push stał się dostępny. Ustawiliśmy go jako metodę domyślną, aby był proponowany automatycznie, gdy był dostępny.
+
+\clearpage
+\subsection{Wyniki przed wdrożeniem i po wdrożeniu}
+
+Przed wdrożeniem Rublon logowanie do sesji testowej wymagało hasła do konta domenowego. Po wdrożeniu dostęp zależał od wyniku drugiego etapu. Pierwszy test instalatora z TOTP i późniejsze logowanie z TOTP w trybie offline stanowiły dwie odrębne próby.
+
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}p{.27\textwidth}YY@{}}
+\toprule
+Próba & Wynik & Podstawa zapisu \\
+\midrule
+Przed wdrożeniem & Wejście do sesji poprawnym hasłem. & Obserwacja zespołu. \\
+Test instalatora z TOTP & Poprawna weryfikacja. & Komunikat instalatora, rys.~\ref{fig:testtotp}. \\
+Push, zatwierdzenie & Dostęp przyznany. & Dziennik, 17.12, 16:41. \\
+Push, odrzucenie & Dostęp zablokowany. & Dziennik i komunikat Windows, 17.12, 16:43. \\
+Kod QR online & Dwa udane uwierzytelnienia. & Dziennik, 16.12, 23:08 i 23:11. \\
+Próba bezczynna & Uwierzytelnianie wygasło. Dziennik nie przypisał metody. & Dziennik, 16.12, 23:13. \\
+Kod TOTP offline & Uwierzytelnienie zakończone powodzeniem. & Obserwacja zespołu i zrzut monitu offline. \\
+\bottomrule
+\end{tabularx}
+\caption{Wyniki prób. Godziny podano według konsoli Rublon.}
+\end{table}
+
+Podczas próby offline konektor zweryfikował TOTP lokalnie na podstawie uprzednio zsynchronizowanych danych \cite{rublonoffline}. Przy odłączonej łączności nie mógł przekazać wyniku do konsoli, dlatego udane logowanie offline nie występuje w pokazanym dzienniku chmurowym.
+
+Zakres ochrony RDP pokazują ustawienia na rys.~\ref{fig:konektor}. Zarejestrowane wyniki dotyczą testu instalatora, logowania lokalnego i próby offline.
+
+\clearpage
+\subsubsection{Dziennik i raport uwierzytelniania}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{media/dziennik.png}
+\caption{Wpisy z dziennika Rublon z 16 i 17 grudnia 2026 r. Zamaskowano adres IP i nazwę miejscowości.}
+\label{fig:dziennik}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{media/raport.png}
+\caption{Raport uwierzytelniania pokazuje m.in. po dwa zdarzenia powiązane z QR i Mobile Push.}
+\label{fig:raport}
+\end{figure}
+
+Raport podsumowuje aktywność z ostatnich 30 dni. Wyniki konkretnych prób, w tym przyznanie dostępu, odrzucenie przez użytkownika i wygaśnięcie, odczytaliśmy z dziennika na rys.~\ref{fig:dziennik}.
+
+\clearpage
+\subsection{Dowody z telefonu i ekranu logowania}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{.43\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[height=7.6cm,width=\linewidth,keepaspectratio]{media/push-telefon.png}
+\caption{Mobile Push w Rublon Authenticator.}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{.50\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[height=7.6cm,width=\linewidth,keepaspectratio]{media/totp-offline.png}
+\caption{Monit o kod dostępu w trybie offline.}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.84\linewidth]{media/push-odrzucenie.png}
+\caption{Komunikat Windows po odrzuceniu powiadomienia.}
+\end{figure}
+
+Zrzut z trybu offline pokazuje formularz wpisania kodu. Pomyślny wynik tej próby odnotowaliśmy podczas logowania.
+
+\clearpage
+\section{Podsumowanie i wnioski}
+
+\subsection{Ocena skuteczności}
+
+Zatwierdzony Push umożliwił dostęp, a odrzucony zablokował logowanie. QR zadziałał online, a TOTP przeszedł test instalatora i umożliwił logowanie offline. Zakres włączonej ochrony obejmował sesje lokalne, RDP i tryb offline. Wyniki potwierdzają działanie w sesji lokalnej i offline. Drugi czynnik ogranicza ryzyko dostępu po przejęciu hasła.
+
+\subsection{MFA Fatigue w badanej konfiguracji}
+
+W nawiązaniu do modułu 1 sprawdziliśmy scenariusz, w którym osoba inicjująca logowanie zna hasło. W laboratorium Andrzej inicjował uwierzytelnianie, a Tomasz odbierał serię powiadomień Mobile Push. Powtarzające się monity mogą doprowadzić do omyłkowego zatwierdzenia próby. To ryzyko określa się jako \textit{MFA Fatigue} \cite{nist}.
+
+\subsection{Przydatność i ograniczenia metod}
+
+\begin{itemize}
+\setlength{\itemsep}{2pt}
+\item \textbf{Mobile Push} upraszczał i w ocenie zespołu wyraźnie skracał etap MFA. Wymaga łączności i jest podatny na MFA Fatigue. Użytkownik powinien odrzucać i zgłaszać niespodziewane monity.
+\item \textbf{Kod QR} wymaga zeskanowania kodu z właściwego okna logowania za pomocą aplikacji Rublon Authenticator.
+\item \textbf{TOTP offline} umożliwił logowanie przy utracie łączności z usługą. Wymaga wcześniejszej rejestracji uwierzytelniacza i synchronizacji danych na komputerze \cite{rublonoffline}.
+\end{itemize}
+
+\subsection{Rekomendacja}
+
+Aby ograniczyć MFA Fatigue, w laboratorium preferujemy QR online i przygotowujemy TOTP offline. Na DC należy sprawdzić blokadę logowania przy niedostępnej weryfikacji i przećwiczyć odzyskanie dostępu.
+
+Dla administratorów domeny zalecamy odporne na phishing klucze FIDO2. Rublon obsługuje też karty RFID, np. MIFARE DESFire. Ich wybór wymaga weryfikacji czytnika, kluczy i trybu logowania. Dla kont uprzywilejowanych wyłączylibyśmy samodzielną rejestrację, a każdą zmianę zatwierdzałby administrator \cite{rublonwindows,rublonrfid,nist}.
+
+\newpage
+\section{Spis literatury}
+
+\printbibliography[heading=none]
+
+\end{document}

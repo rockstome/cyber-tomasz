@@ -1,0 +1,403 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[provide=*,polish]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=28mm,top=27mm,bottom=29mm]{geometry}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{csquotes}
+\input{../zespol.tex}
+
+\selectlanguage{polish}
+\addto\captionspolish{\renewcommand{\tablename}{Tabela}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\graphicspath{{media/}}
+\hypersetup{pdftitle={AuthLab — Cyberbezpieczeństwo, Moduł 3},
+  pdfauthor={Andrzej Machnik, Wiktor Jarosz, Tomasz Solarz}}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\pagenumbering{gobble}
+\newgeometry{left=37mm,right=37mm,top=39mm,bottom=47mm}
+\thispagestyle{empty}
+\begin{center}
+  \includegraphics[width=82mm]{media/ps-logo.png}\par
+  \vspace{9mm}
+  Dokumentacja projektowa\par
+  \vspace{3mm}
+  CYBER 2026/2027\par
+  \vspace{6mm}
+  {\large\bfseries Cyberbezpieczeństwo\par}
+  \vspace{2mm}
+  \parbox[t][8mm][t]{\linewidth}{\centering\strut Moduł 3. Projekt zespołowy\par}\par
+  \vspace{2mm}
+  \parbox[t][25mm][t]{\linewidth}{%
+    \centering
+    {\large\bfseries AuthLab\par}
+    \vspace{2mm}
+    Logowanie kluczami dostępu WebAuthn\\
+    i uwierzytelnianie wieloskładnikowe\par
+  }\par
+\end{center}
+\begin{flushright}
+  Kierunek: Informatyka\par
+  \vspace{3mm}
+  Członkowie zespołu:\par
+  \textit{\autoraplikacji\\\osobawebauthn\\\osobamfa}\par
+\end{flushright}
+\vfill
+{\centering Gliwice, 2026/2027\par}
+\restoregeometry
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+
+
+\section{Wprowadzenie}
+
+\subsection{Cel projektu}
+
+Gdy do zalogowania wystarcza hasło, jego ujawnienie może
+umożliwić przejęcie konta. Drugi składnik ogranicza to ryzyko,
+ale utrata klucza lub telefonu może też odciąć właściciela
+od konta. Celem projektu jest sprawdzenie, jak ograniczyć
+ryzyko nieuprawnionego logowania i zapewnić właścicielowi
+dostęp awaryjny.
+
+Punktem wyjścia jest temat 11.3, \emph{Prototyp logowania z
+passkeys}, rozszerzony o logowanie dwuskładnikowe i odzyskanie
+dostępu, zgodnie z praktycznym zakresem tematu 11.1
+\cite{modul}. W aplikacji AuthLab klucz dostępu służy do
+logowania bez hasła lub potwierdzenia po podaniu hasła.
+Do porównania wykorzystano logowanie z kodem czasowym TOTP.
+Sprawdzono także dostęp awaryjny przy użyciu kodu odzyskiwania.
+
+\subsection{Zespół projektowy}
+
+\begin{description}
+  \item[\osobamfa] — wprowadza pojęcia passkey, WebAuthn i FIDO2.
+  Sprawdził wszystkie ścieżki dostępu, w tym obie ścieżki WebAuthn,
+  logowanie z TOTP oraz odzyskanie dostępu do konta po utracie
+  drugiego składnika (T6). Zweryfikował też wpisy w historii.
+  \item[\autoraplikacji] — wykonanie aplikacji demonstracyjnej
+  oraz przedstawienie jej architektury i sposobu obsługi kluczy
+  dostępu.
+  \item[\osobawebauthn] — sprawdził rejestrację klucza i obie
+  ścieżki WebAuthn (T1--T3) z użyciem zewnętrznego klucza
+  sprzętowego YubiKey. Przygotował sprawozdanie i prezentację.
+  Prowadzi pokaz, omawia przebieg logowania każdą metodą i wskazuje
+  różnice.
+\end{description}
+
+\clearpage
+\section{Założenia projektowe}
+
+\subsection{Problem, wymagania i zakres}
+
+Passkey to klucz dostępu oparty na parze kluczy
+kryptograficznych. WebAuthn określa, jak aplikacja webowa prosi
+o utworzenie klucza i jak później go używa. FIDO2 obejmuje
+WebAuthn oraz CTAP, czyli protokół komunikacji między
+urządzeniem użytkownika a uwierzytelniaczem, na przykład
+zewnętrznym kluczem bezpieczeństwa \cite{webauthn,fido}.
+
+Aplikacja ma umożliwiać rejestrację klucza, logowanie bez hasła
+oraz potwierdzenie logowania hasłem przy użyciu klucza lub kodu
+TOTP. Gdy zwykły drugi składnik jest niedostępny, użytkownik
+może podać zapisany wcześniej kod odzyskiwania. Historia
+bezpieczeństwa ma pozwalać rozróżnić te ścieżki.
+
+\subsection{Środowisko, plan i kryteria sukcesu}
+
+Prace objęły wykonanie obsługi WebAuthn, sprawdzenie ścieżek
+logowania i dostępu awaryjnego oraz przygotowanie pokazu na
+podstawie wyników. Próby wykonano lokalnie na kontach testowych.
+Użyto zgodnej przeglądarki, uwierzytelniacza i aplikacji
+generującej kody TOTP. Tabela \ref{tab:kryteria} podaje kryteria
+dla poszczególnych prób.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lY Y@{}}
+\toprule
+Nr & Scenariusz & Kryterium zaliczenia\\
+\midrule
+T1 & Zarejestrowanie passkey po potwierdzeniu tożsamości. & Nowy klucz widnieje na liście w panelu.\\
+T2 & Wylogowanie i ponowne wejście za pomocą passkey. & Po potwierdzeniu na urządzeniu otwiera się panel właściwego konta bez wpisywania hasła.\\
+T3 & Logowanie hasłem z potwierdzeniem WebAuthn. & Po haśle aplikacja wymaga potwierdzenia kluczem, zanim otworzy panel.\\
+T4 & Logowanie hasłem z potwierdzeniem TOTP. & Po haśle aplikacja wymaga poprawnego kodu, zanim otworzy panel.\\
+T5 & Sprawdzenie historii po próbach T2--T4. & Wpisy pozwalają rozróżnić trzy metody logowania.\\
+T6 & Logowanie po utracie zwykłego drugiego składnika. & Hasło i zapisany wcześniej kod odzyskiwania otwierają panel. W historii pojawia się wpis o logowaniu awaryjnym.\\
+\bottomrule
+\end{tabularx}
+\caption{Kryteria weryfikacji aplikacji}
+\label{tab:kryteria}
+\end{table}
+
+\clearpage
+\section{Realizacja projektu}
+
+\subsection{Architektura i narzędzia}
+
+AuthLab działa w jednym procesie. Przeglądarka wyświetla
+strony przygotowane przez Jinja2, a JavaScript korzysta
+z interfejsu WebAuthn. Serwer FastAPI obsługuje logowanie
+i zapisuje między innymi publiczne klucze oraz zdarzenia
+bezpieczeństwa w bazie SQLite \cite{repo,fastapi}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  node distance=6mm,
+  mod/.style={draw,rounded corners=2pt,align=center,minimum
+    height=13mm,inner xsep=4pt,inner ysep=3pt},
+  conn/.style={<->,>=Stealth,thick}]
+\node[mod] (device) {Uwierzytelniacz\\passkey};
+\node[mod,right=of device] (client) {Przeglądarka\\HTML i JavaScript};
+\node[mod,right=of client] (service) {FastAPI\\i serwisy AuthLab};
+\node[mod,right=of service] (db) {SQLite};
+\draw[conn] (device) -- (client);
+\draw[conn] (client) -- (service);
+\draw[conn] (service) -- (db);
+\end{tikzpicture}
+\caption{Komponenty uczestniczące w rejestracji i logowaniu passkey}
+\end{figure}
+
+\subsection{Rejestracja i weryfikacja składników}
+
+Przy rejestracji serwer wysyła jednorazową losową wartość,
+nazywaną wyzwaniem. Uwierzytelniacz, czyli urządzenie lub
+mechanizm systemowy obsługujący klucz dostępu, tworzy
+poświadczenie dla danej usługi. AuthLab zapisuje jego
+identyfikator i klucz publiczny. Klucz prywatny zostaje
+po stronie uwierzytelniacza lub dostawcy passkey.
+
+Przy logowaniu uwierzytelniacz podpisuje odpowiedź na nowe
+wyzwanie. Serwer za pomocą biblioteki \texttt{py\_webauthn}
+sprawdza podpis, zgodność adresu strony z konfiguracją usługi
+oraz potwierdzenie użytkownika na urządzeniu, na przykład
+PIN-em lub biometrią \cite{webauthn,duo,repo}.
+
+W ścieżkach dwuskładnikowych poprawne hasło prowadzi do
+potwierdzenia kluczem lub kodem TOTP. Gdy drugi składnik
+jest niedostępny, można użyć jednorazowego kodu odzyskiwania.
+AuthLab przechowuje skróty tych kodów. Po zalogowaniu aplikacja
+zapisuje metodę w historii zdarzeń \cite{repo,totp}.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Y Y Y@{}}
+\toprule
+Ścieżka & Co robi użytkownik & Podstawa weryfikacji\\
+\midrule
+Passkey bez hasła & Wybiera klucz i potwierdza logowanie na urządzeniu. & Podpis wyzwania powiązanego z usługą.\\
+Hasło + WebAuthn & Podaje hasło, a następnie potwierdza logowanie kluczem. & Weryfikacja hasła i podpisu po rozpoczęciu sesji oczekującej.\\
+Hasło + TOTP & Podaje hasło, a następnie wpisuje kod z aplikacji uwierzytelniającej. & Weryfikacja hasła i ważności kodu obliczonego ze wspólnego sekretu.\\
+\bottomrule
+\end{tabularx}
+\caption{Trzy ścieżki logowania w AuthLab}
+\end{table}
+
+\clearpage
+
+\subsection{Uruchomienie aplikacji}
+
+Polecenia poniżej pochodzą z pliku \texttt{README.md} i dotyczą
+macOS oraz Linuksa. Uruchamia się je z katalogu projektu \cite{repo}.
+
+\begin{verbatim}
+python3.14 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+\end{verbatim}
+
+\noindent Ustawić klucz szyfrowania TOTP według README. Następnie
+uruchomić aplikację w profilu bezpieczeństwa \texttt{HIGH}.
+Opcja logowania bez hasła jest potrzebna do pokazu passkey.
+
+\begin{verbatim}
+export SECURITY_LEVEL=high
+export AUTHLAB_PASSWORDLESS_ENABLED=1
+python -m app.database.init_db
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 \
+  --workers 1 --no-proxy-headers
+\end{verbatim}
+
+\noindent W przeglądarce otworzyć \url{http://localhost:8000}.
+WebAuthn wymaga adresu zgodnego z konfiguracją usługi.
+
+\subsection{Przebieg demonstracji}
+
+Pokaz prowadzi \osobawebauthn. Najpierw przedstawia rejestrację
+klucza i logowanie bez hasła, a potem pokazuje wybór drugiego
+składnika po podaniu hasła. Przebieg można też omówić na
+podstawie zrzutów z prób.
+
+\begin{enumerate}
+  \item Utworzyć konto testowe i zalogować się po raz pierwszy.
+  W panelu wybrać zarządzanie kluczami dostępu i dodać passkey,
+  potwierdzając operację zgodnie z komunikatami.
+  \item W razie przekierowania zalogować się ponownie i sprawdzić,
+  czy klucz widnieje na liście. Wylogować się, a na ekranie
+  logowania wybrać klucz dostępu. Potwierdzić operację na
+  urządzeniu i sprawdzić, czy otwiera się właściwe konto.
+  \item Po wylogowaniu podać hasło i dokończyć logowanie
+  przez WebAuthn. Zwrócić uwagę, że klucz potwierdza dostęp
+  po sprawdzeniu hasła.
+  \item Włączyć TOTP na koncie testowym i po ponownym podaniu
+  hasła wybrać kod TOTP jako drugi składnik. Sprawdzić dostęp
+  do panelu i porównać wpisy dla trzech ścieżek w historii.
+  \item W panelu konta z aktywnym MFA wygenerować zestaw kodów
+  odzyskiwania, zapisać go i wylogować się. W scenariuszu utraty
+  drugiego składnika podać hasło i użyć jednego z zapisanych kodów.
+  Sprawdzić dostęp do panelu i wpis o logowaniu awaryjnym.
+\end{enumerate}
+
+\clearpage
+\subsection{Testy automatyczne}
+
+Wszystkie testy regresji zakończyły się bez błędów.
+Zaliczono 1068 testów Pythona i 72 testy JavaScript.
+Działanie WebAuthn w przeglądarce sprawdzano również
+w Chromium z Playwright i wirtualnym uwierzytelniaczem
+\cite{playwright,repo}.
+
+\subsection{Wyniki prób zespołu}
+
+\noindent\textbf{Wersja kodu} z 14.12.2026\\
+\textbf{Data próby} 16.12.2026\\
+\textbf{Systemy} Windows 11 i macOS\\
+\textbf{Przeglądarka} Chrome 158 i 159\\
+\textbf{Uwierzytelniacze} klucz sprzętowy lub mechanizm wbudowany w komputer
+
+\medskip
+Próby potwierdziły rejestrację klucza, trzy podstawowe ścieżki
+logowania i dostęp awaryjny. Wynik próby TOTP potwierdza wpis
+o pomyślnym logowaniu. W T6 sprawdzono wejście do panelu i wpis
+w historii.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}l l Y l@{}}
+\toprule
+Nr & Autor zrzutu & Obserwacja & Zrzut z próby\\
+\midrule
+T1 & \osobawebauthn & Klucz YubiKey pojawił się w panelu konta. & Rys.~\ref{fig:t1} \\
+T2 & \osobawebauthn & Po logowaniu bez hasła otworzył się panel, a w historii zapisano metodę ,,Klucz dostępu (bez hasła)''. & Rys.~\ref{fig:t1}, \ref{fig:historia} \\
+T3 & \osobawebauthn & Po haśle aplikacja zażądała potwierdzenia kluczem. W historii zapisano pomyślne logowanie WebAuthn. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
+T4 & \osobamfa & Po haśle aplikacja zażądała kodu, a poprawne logowanie zapisano z metodą TOTP. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
+T5 & \osobamfa & W historii można rozróżnić passkey bez hasła, WebAuthn po haśle i TOTP. & Rys.~\ref{fig:historia} \\
+T6 & \osobamfa & Po wpisaniu hasła i kodu odzyskiwania otworzył się panel. Historia odnotowała pomyślne logowanie awaryjne. & Rys.~\ref{fig:odzyskanie}, \ref{fig:historia} \\
+\bottomrule
+\end{tabularx}
+\caption{Wyniki prób z 16 grudnia 2026 r.}
+\end{table}
+
+\clearpage
+\subsection{Zrzuty z prób}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth,trim=50bp 178bp 25bp 73bp,clip]{T1-T2_wiktor.png}
+\caption{Zarejestrowany klucz YubiKey w panelu konta po logowaniu}
+\label{fig:t1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\includegraphics[width=\linewidth,trim=235bp 297bp 210bp 86bp,clip]{T3_wiktor.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\includegraphics[width=\linewidth,trim=240bp 104bp 210bp 85bp,clip]{T4A_tomasz.png}
+\end{minipage}
+\caption{Potwierdzenie po haśle. WebAuthn po lewej i TOTP po prawej}
+\label{fig:mfa}
+\end{figure}
+
+\clearpage
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[width=\linewidth,trim=55bp 24bp 30bp 0bp,clip]{T2_bonus_wiktor.png}\\[2mm]
+\small Wpisy z prób WebAuthn
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\linewidth}
+\centering
+\vspace{0pt}
+\includegraphics[height=0.66\textheight,width=\linewidth,keepaspectratio]{T5_tomasz.png}\\[2mm]
+\small Wpisy z prób logowania i odzyskiwania
+\end{minipage}
+\caption{Historia zdarzeń po sprawdzeniu ścieżek logowania}
+\label{fig:historia}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth,trim=53bp 40bp 34bp 550bp,clip]{T6_tomasz.png}
+\caption{Panel po zalogowaniu kodem odzyskiwania w próbie T6}
+\label{fig:odzyskanie}
+\end{figure}
+
+\clearpage
+\section{Podsumowanie i wnioski}
+
+\textbf{Passkey bez hasła.} Użytkownik potwierdza logowanie na
+urządzeniu bez wpisywania hasła. Odpada więc problem słabych lub
+powtórnie używanych haseł w tej ścieżce. WebAuthn wiąże
+poświadczenie z usługą i sprawdza podpis odpowiedzi na jednorazowe
+wyzwanie. Fałszywa strona nie uzyska poprawnego podpisu dla
+właściwej usługi. Wygoda zależy od obsługi passkeys na dostępnych
+urządzeniach. Trzeba też przewidzieć odzyskanie dostępu po utracie
+klucza lub urządzenia \cite{webauthn,fido,nist}.
+
+\textbf{Hasło i WebAuthn.} To przydatny wariant przy rozbudowie
+systemu, który ma już konta i logowanie hasłem, albo gdy zasady
+organizacji wymagają zachowania hasła. Ujawnienie samego hasła
+nie wystarczy do przejścia drugiego kroku. Nadal trzeba jednak
+zarządzać hasłami oraz kluczami, a użytkownik wykonuje dwa kroki.
+Gdy polityka i obsługiwane urządzenia na to pozwalają, logowanie
+passkey bez hasła eliminuje jeden z tych kroków.
+
+\textbf{Hasło i TOTP.} Współpracuje z popularnymi aplikacjami
+uwierzytelniającymi i może być używane na urządzeniach bez
+WebAuthn. Kod wygasa po krótkim czasie, ale użytkownik nadal może
+podać ważny kod fałszywej stronie. To właśnie przed tym
+zagrożeniem lepiej chroni powiązanie passkey z usługą. Jeśli TOTP
+pozostaje dostępny obok WebAuthn, poziom ochrony zależy również
+od tego, której ścieżki można użyć na danym koncie
+\cite{webauthn,nist,totp}.
+
+\textbf{Dostęp awaryjny.} Próba T6 potwierdziła, że hasło
+i wcześniej zapisany kod odzyskiwania pozwalają wrócić do panelu
+bez zwykłego drugiego składnika. Użytkownik musi przygotować
+kody przed utratą urządzenia i przechowywać je bezpiecznie.
+Przy ocenie zabezpieczeń konta trzeba uwzględnić także tę
+ścieżkę \cite{repo,nist}.
+
+Próby przeprowadzono w Chrome na wskazanych systemach. Sprawdzenie
+innych przeglądarek i typów uwierzytelniaczy pozwoliłoby szerzej
+ocenić zgodność aplikacji.
+
+\clearpage
+\section{Spis literatury}
+\begingroup
+\RenewDocumentCommand{\section}{s o m}{}
+\input{literatura.tex}
+\endgroup
+
+\end{document}

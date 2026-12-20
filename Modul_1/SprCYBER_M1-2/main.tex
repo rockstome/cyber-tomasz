@@ -1,0 +1,147 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[import,main]{polish}
+\usepackage{graphicx,microtype,xurl}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{booktabs,tabularx,array,etoolbox,cite}
+\usepackage[hidelinks,pdfpagelabels,unicode]{hyperref}
+\hypersetup{
+  pdftitle={MFA Fatigue. Sprawozdanie z~modułu 1},
+  pdfauthor={Wiktor Jarosz, Andrzej Machnik, Tomasz Solarz}
+}
+
+\addto\captionspolish{\renewcommand{\contentsname}{Spis treści}}
+\patchcmd{\thebibliography}{\section*{\refname}}{}{}{}
+\setlength{\emergencystretch}{2.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+\hypersetup{pageanchor=false}
+\pagenumbering{gobble}
+\newgeometry{left=37mm,right=37mm,top=39mm,bottom=47mm}
+\thispagestyle{empty}
+\begin{center}
+  \includegraphics[width=82mm]{media/ps-logo.png}\par
+  \vspace{9mm}
+  Sprawozdanie z modułu nr 1\par
+  \vspace{3mm}
+  CYBER 2026/2027\par
+  \vspace{6mm}
+  {\large\bfseries Cyberbezpieczeństwo\par}
+  \vspace{2mm}
+  \parbox[t][8mm][t]{\linewidth}{\centering\strut \par}\par
+  \vspace{2mm}
+  \parbox[t][25mm][t]{\linewidth}{%
+    \centering
+    {\large\bfseries MFA Fatigue\par}
+    \vspace{2mm}
+    Nadużycie powiadomień MFA przy logowaniu\par
+  }\par
+\end{center}
+\begin{flushright}
+  Kierunek: Informatyka\par
+  \vspace{3mm}
+  Członkowie zespołu:\par
+  \textit{Wiktor Jarosz\\Andrzej Machnik\\Tomasz Solarz}\par
+\end{flushright}
+\vfill
+{\centering Gliwice, 2026/2027\par}
+\restoregeometry
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+
+
+\section{Wprowadzenie}
+
+\subsection{Założenia zadania laboratoryjnego}
+
+Celem analizy jest wyjaśnienie, w~jaki sposób wielokrotne żądania zatwierdzenia logowania mogą doprowadzić do przejęcia konta mimo włączonego uwierzytelniania wieloskładnikowego (MFA). Wybraliśmy MFA Fatigue, ponieważ w~tym scenariuszu pojedyncza decyzja użytkownika wpływa na bezpieczeństwo konta, a~sposób zaprojektowania logowania może zmniejszyć ryzyko pomyłki \cite{mitre,microsoft}.
+
+Rozpatrujemy konto pracownika z~dostępem do poczty, dokumentów współdzielonych i~firmowego VPN. W~scenariuszu wyjściowym hasło jest już znane osobie nieuprawnionej, a~drugi składnik ma postać powiadomienia push z~prostą akceptacją. Ocenę opieramy na publicznym opisie incydentu oraz przykładzie z~fikcyjnym kontem i~przykładowymi zdarzeniami. Taki zakres pozwala omówić mechanizm, skutki i~reakcję w~czasie zajęć bez ingerencji w~działające systemy.
+
+MITRE ATT\&CK porządkuje opis techniki i~sygnały detekcji. Cisco Talos udokumentowało rzeczywisty przypadek. Dokumentacja Microsoft opisuje działanie konkretnych zabezpieczeń i~operacji administracyjnych, a~NIST dostarcza kryterium oceny odporności na phishing \cite{mitre,talos,microsoft,nist}.
+
+\newpage
+\section{Rozwinięcie}
+
+\subsection{Definicja i~mechanizm zagrożenia}
+
+MFA Fatigue polega na wywieraniu presji przez powtarzające się powiadomienia z~prośbą o~zatwierdzenie logowania. W~analizowanym wariancie po użyciu przejętego hasła pojawiają się żądania akceptacji na telefonie pracownika. Użytkownik może zatwierdzić jedno z~nich przez pomyłkę lub w~reakcji na uciążliwość powiadomień. Jeżeli pozostałe warunki logowania są spełnione, system może wówczas przyznać dostęp osobie nieuprawnionej. Celem jest przejęcie konta, a~powtarzanie żądań stanowi technikę. W~MITRE ATT\&CK opisuje ją T1621 \emph{Multi-Factor Authentication Request Generation} \cite{mitre}.
+
+\textbf{Zagrożenie} to próba wymuszenia akceptacji. \textbf{Podatność} w~tym scenariuszu wynika z~możliwości prostego zatwierdzenia żądania bez powiązania go z~ekranem logowania użytkownika. \textbf{Incydentem} może być już wykryta próba nieuprawnionego dostępu. Potwierdzone logowanie napastnika oznacza przejęcie konta. \textbf{Ryzyko} zależy od prawdopodobieństwa pomyłkowej akceptacji i~od zakresu uprawnień konta. Przejęcie konta z~dostępem do danych wrażliwych lub uprawnieniami administracyjnymi może mieć poważniejsze skutki \cite{mitre,nist}.
+
+\subsection{Przykład rzeczywisty i~możliwe skutki}
+
+W~maju 2022 r. Cisco stwierdziło podejrzenie kompromitacji. Według Cisco Talos napastnik dysponował danymi uwierzytelniającymi pracownika, a~wielokrotnym powiadomieniom MFA towarzyszyła socjotechnika telefoniczna. Po akceptacji powiadomienia napastnik uzyskał dostęp do VPN w~kontekście konta pracownika. Przypadek pokazuje, jak akceptacja żądania MFA może umożliwić uzyskanie dostępu do chronionego zasobu \cite{talos}.
+
+Podobny incydent opisał Uber we wrześniu 2022 r. Według komunikatu firmy osoba atakująca wielokrotnie próbowała zalogować się na konto zewnętrznego współpracownika, aż ten zatwierdził jedno z~żądań MFA, umożliwiając dostęp do konta \cite{uber}.
+
+Poniższe skutki są oceną przykładowego konta według modelu CIA. Zależą od przyznanych uprawnień \cite{mitre,talos}.
+
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}>{\bfseries}p{0.23\linewidth}X@{}}
+\toprule
+Obszar & \textbf{Przykład potencjalnego skutku}\\
+\midrule
+Poufność & Odczyt korespondencji lub pobranie dokumentów z~ograniczonym dostępem.\\
+Integralność & Zmiana treści współdzielonych dokumentów objętych prawem edycji.\\
+Dostępność & Usunięcie plików przez przejęte konto, jeżeli ma takie uprawnienia.\\
+\bottomrule
+\end{tabularx}
+\smallskip
+
+Obsługa przejęcia konta może przerwać pracę użytkownika i~zwiększyć koszty reakcji. W~razie naruszenia ochrony danych osobowych administrator ocenia ryzyko dla praw i~wolności osób fizycznych oraz obowiązek zgłoszenia organowi nadzorczemu zgodnie z~art.~33 RODO \cite{rodo}.
+
+\newpage
+\subsection{Zapobieganie, wykrywanie i~reagowanie}
+
+\textbf{Zapobieganie.} Zalecamy przejście na uwierzytelnianie odporne na phishing, np. klucze bezpieczeństwa lub passkeys oparte na FIDO2/WebAuthn. Metoda wiąże uwierzytelnienie z~właściwą usługą i~w~tym scenariuszu usuwa możliwość przejęcia sesji przez akceptację prostego powiadomienia. W~okresie przejściowym można zastosować dopasowanie liczby (\emph{number matching}). W~typowym wariancie z~dwoma urządzeniami użytkownik wpisuje w~aplikacji liczbę widoczną na własnym ekranie logowania. Utrudnia to odruchową akceptację. Ryzyko socjotechniki pozostaje, dlatego w~trakcie szkolenia warto przećwiczyć odmowę i~zgłoszenie nieoczekiwanego żądania \cite{microsoft,nist}.
+
+\textbf{Wykrywanie.} Pierwszym sygnałem jest zgłoszenie użytkownika po otrzymaniu nieoczekiwanego powiadomienia. Drugim jest seria odrzuconych lub wygasłych żądań MFA na jednym koncie. Administrator porównuje je z~dziennikiem logowań, w~szczególności sprawdza, czy po serii pojawiła się udana sesja. Nietypowa lokalizacja albo urządzenie pomagają ustalić priorytet weryfikacji \cite{mitre,msreport}.
+
+\textbf{Reakcja i~odtworzenie.} Użytkownik odrzuca obce żądanie i~zgłasza je znanym kanałem IT. Jeżeli zgłosi przypadkową akceptację albo logi wskazują na przejęcie, administrator zabezpiecza dzienniki i~ogranicza dostęp do konta. Następnie unieważnia sesje zgodnie z~możliwościami usługi, resetuje hasło i~weryfikuje zarejestrowane metody MFA. Po sprawdzeniu aktywności i~usunięciu nieautoryzowanych zmian przywraca dostęp właścicielowi. Unieważnienie sesji może wymagać też działania w~aplikacjach, które utrzymują własne sesje \cite{talos,msrevoke}.
+
+\subsection{Scenariusz do dyskusji}
+
+Pracownik nie rozpoczynał logowania, a~telefon pokazał kilka próśb o~akceptację. Przykładowy wycinek dziennika dla fikcyjnego konta zawiera następujące wpisy.
+
+\smallskip
+\noindent\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}X@{}}
+\toprule
+\textbf{Czas} & \textbf{Zdarzenie w~dzienniku}\\
+\midrule
+10:03 & Odrzucono żądanie MFA.\\
+10:04 & Żądanie MFA wygasło.\\
+10:06 & Udane logowanie z~urządzenia wcześniej niewidzianego dla konta.\\
+\bottomrule
+\end{tabularx}
+\smallskip
+
+Oczekiwana odpowiedź użytkownika to odmowa i~zgłoszenie zdarzenia. Administrator powinien pilnie zweryfikować udaną sesję. Sekwencja uzasadnia podejrzenie przejęcia konta, które trzeba potwierdzić danymi o~sesji i~aktywności w~usługach. Ćwiczenie sprawdza, czy uczestnicy rozpoznają sygnał i~dobierają właściwą reakcję \cite{mitre,msreport,msrevoke}.
+
+\newpage
+\section{Podsumowanie i~wnioski}
+
+\begin{itemize}
+  \item \textbf{Podsumowanie.} Przy prostym zatwierdzaniu powiadomień osoba znająca hasło może próbować uzyskać akceptację cudzego logowania. Zgłoszenie użytkownika i~seria zdarzeń MFA pomagają wcześnie wykryć próbę, a~sukces logowania po takiej serii wymaga pilnej weryfikacji \cite{mitre,talos}.
+  \item \textbf{Wnioski.} W~analizowanym scenariuszu najwyższy priorytet ma wdrożenie FIDO2/WebAuthn, najpierw dla kont o~dużych uprawnieniach. Dopasowanie liczby jest użyteczne jako zabezpieczenie przejściowe. Szkolenie i~monitorowanie wspierają reakcję na próby przejęcia. W~działającej organizacji skuteczność wdrożenia można ocenić, sprawdzając, czy objęte nim konta używają docelowej metody, czy wciąż dopuszczają prostą akceptację push i~czy zgłoszenie trafia do obsługi. Przykładowe zdarzenia w~tym sprawozdaniu służą ocenie decyzji uczestników \cite{microsoft,nist,msreport}.
+\end{itemize}
+
+\clearpage
+\section{Spis literatury}
+\begingroup
+\small
+\bibliographystyle{unsrt}
+\bibliography{bib}
+\endgroup
+
+\end{document}

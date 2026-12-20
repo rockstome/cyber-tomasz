@@ -1,0 +1,212 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{Simple}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{babel}
+\babelprovide[import,main]{polish}
+\usepackage{graphicx,booktabs,tabularx,array}
+
+\definecolor{CyberRed}{HTML}{B42332}
+\definecolor{CyberBurgundy}{HTML}{7F1D1D}
+\definecolor{CyberLight}{HTML}{FCE8EA}
+\definecolor{CyberText}{HTML}{292525}
+
+\setbeamercolor{normal text}{fg=CyberText,bg=white}
+\setbeamercolor{structure}{fg=CyberRed}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{frametitle}{fg=CyberBurgundy,bg=white}
+\setbeamercolor{section in toc}{fg=CyberBurgundy}
+\setbeamercolor{item}{fg=CyberRed}
+\setbeamercolor{alerted text}{fg=CyberRed}
+\setbeamercolor{block title}{fg=white,bg=CyberBurgundy}
+\setbeamercolor{block body}{fg=CyberText,bg=CyberLight}
+\setbeamercolor{block title alerted}{fg=white,bg=CyberRed}
+\setbeamercolor{block body alerted}{fg=CyberText,bg=CyberLight}
+\setbeamercolor{block title example}{fg=white,bg=CyberBurgundy}
+\setbeamercolor{block body example}{fg=CyberText,bg=CyberLight}
+\setbeamercolor{palette primary}{fg=white,bg=CyberRed}
+\setbeamercolor{palette secondary}{fg=white,bg=CyberBurgundy}
+\setbeamercolor{palette tertiary}{fg=white,bg=CyberBurgundy}
+\setbeamercolor{footline}{fg=CyberBurgundy,bg=white}
+\hypersetup{colorlinks=true,urlcolor=CyberRed,linkcolor=CyberBurgundy}
+
+\newcommand{\zrodlo}[1]{\par\smallskip{\footnotesize #1}}
+\newcommand{\mitre}{\href{https://attack.mitre.org/techniques/T1621/}{MITRE ATT\&CK T1621}}
+\newcommand{\talos}{\href{https://blog.talosintelligence.com/recent-cyber-attack/}{Cisco Talos}}
+\newcommand{\uber}{\href{https://www.uber.com/us/en/newsroom/security-update/}{Uber}}
+\newcommand{\numbermatch}{\href{https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match}{Microsoft Learn}}
+\newcommand{\nist}{\href{https://doi.org/10.6028/NIST.SP.800-63B-4}{NIST SP 800-63B-4}}
+\newcommand{\reporting}[1]{\href{https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-mfasettings\#report-suspicious-activity}{#1}}
+\newcommand{\revoke}[1]{\href{https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access}{#1}}
+
+\title[Cyberbezpieczeństwo]{Cyberbezpieczeństwo}
+\subtitle{\texorpdfstring{%
+  \strut Moduł 1: Cyberzagrożenia\\[0.35em]
+  \strut MFA Fatigue\\
+  \strut }{Moduł 1: Cyberzagrożenia – MFA Fatigue}}
+\author{Wiktor Jarosz, Andrzej Machnik, Tomasz Solarz}
+\institute[PŚ]{Wydział Matematyki Stosowanej\\Politechnika Śląska}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \note{Wiktor Jarosz otwiera prezentację. Zapowiedź: omawiamy ryzyko wynikające z~zatwierdzania nieoczekiwanych powiadomień MFA.}
+\end{frame}
+
+\begin{frame}{Plan prezentacji}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.35em}
+    \item Cel analizy i mechanizm MFA Fatigue\hfill{\scriptsize\color{CyberBurgundy} slajdy~3--4}\\
+          {\footnotesize\bfseries\color{CyberBurgundy}Wiktor Jarosz}
+    \item Incydent Cisco i możliwe skutki przejęcia konta\hfill{\scriptsize\color{CyberBurgundy} slajdy~5--6}\\
+          {\footnotesize\bfseries\color{CyberBurgundy}Andrzej Machnik}
+    \item Dopasowanie liczby, zabezpieczenia i reakcja\hfill{\scriptsize\color{CyberBurgundy} slajdy~7--8}\\
+          {\footnotesize\bfseries\color{CyberBurgundy}Tomasz Solarz}
+    \item Bibliografia\hfill{\scriptsize\color{CyberBurgundy} slajd~9}\\
+          {\footnotesize\bfseries\color{CyberBurgundy}Tomasz Solarz}
+    \item Dyskusja o podejrzanym logowaniu\hfill{\scriptsize\color{CyberBurgundy} slajd~10}\\
+          {\footnotesize\bfseries\color{CyberBurgundy}Cały zespół}
+  \end{enumerate}
+  \note{Orientacyjnie po około 3 minuty na osobę, następnie 3--5 minut na wspólną dyskusję.}
+\end{frame}
+
+\section{Wprowadzenie}
+\begin{frame}{Cel i~zakres analizy}
+  \begin{itemize}
+    \item Konto pracownika daje dostęp do poczty, dokumentów i~VPN.
+    \item W~analizowanym scenariuszu hasło wyciekło, a~logowanie wymaga prostej akceptacji powiadomienia na telefonie.
+    \item Oceniamy, jak pomyłkowa akceptacja wpływa na bezpieczeństwo konta i~gdzie można przerwać ten scenariusz.
+  \end{itemize}
+  \zrodlo{\mitre, \talos}
+  \note{Wiktor Jarosz. MFA to uwierzytelnianie wieloskładnikowe. Uzasadnienie wyboru: nawet przy włączonym MFA sposób potwierdzania logowania wpływa na ryzyko błędu użytkownika. Przyjmujemy przejęte hasło jako założenie, ponieważ interesuje nas rola drugiego składnika.}
+\end{frame}
+
+\section{Charakterystyka cyberzagrożenia}
+\begin{frame}{Mechanizm MFA Fatigue}
+  \begin{block}{Zagrożenie}
+    Kolejne prośby o~zatwierdzenie cudzego logowania wywierają presję na użytkownika.
+  \end{block}
+  \begin{block}{Podatność}
+    Użytkownik może zaakceptować powiadomienie bez powiązania go z~ekranem własnego logowania.
+  \end{block}
+  \begin{alertblock}{Skutek}
+    Pomyłkowa akceptacja może dać osobie nieuprawnionej dostęp do konta.
+  \end{alertblock}
+  \zrodlo{\mitre}
+  \note{Wiktor Jarosz. Celem jest dostęp do konta. Powtarzające się powiadomienia są środkiem wywierania presji. Sama próba może już wymagać obsługi jako incydent. Ryzyko zależy od prawdopodobieństwa pomyłki i~uprawnień konta.}
+\end{frame}
+
+\begin{frame}{Incydent Cisco w~2022 r.}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.51\textwidth}
+    \textbf{Co ustaliło Cisco Talos}
+    \begin{itemize}
+      \item Napastnik uzyskał dane logowania pracownika.
+      \item Powiadomieniom MFA towarzyszyła socjotechnika telefoniczna.
+      \item Akceptacja żądania umożliwiła dostęp do firmowego VPN.
+    \end{itemize}
+    \column{0.44\textwidth}
+    \textbf{Co można wykryć}
+    \begin{itemize}
+      \item Niespodziewane żądania zgłaszane przez użytkownika.
+      \item Serię żądań i~nietypowe udane logowanie w~dzienniku.
+    \end{itemize}
+  \end{columns}
+  \medskip
+  Podobny incydent wystąpił w~tym samym roku w~firmie Uber.
+  \zrodlo{\talos, \mitre, \uber}
+  \note{Andrzej Machnik. Krótko wspomnij o~Uberze: we wrześniu 2022 r. firma poinformowała o~wielokrotnych żądaniach MFA na koncie zewnętrznego współpracownika. Zatwierdzenie jednego żądania umożliwiło dostęp do konta. Następnie zapytaj, jakie uprawnienia konta wpływają na możliwe skutki uzyskania dostępu do VPN.}
+\end{frame}
+
+\section{Analiza i~wyniki}
+\begin{frame}{Możliwe skutki dla informacji}
+  \renewcommand{\arraystretch}{1.42}
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.22\textwidth}X@{}}
+    \toprule
+    Obszar & \textbf{Potencjalny skutek przejęcia konta}\\
+    \midrule
+    Poufność & Odczyt korespondencji i~dokumentów.\\
+    Integralność & Nieuprawniona zmiana współdzielonych plików.\\
+    Dostępność & Usunięcie plików, jeśli konto ma odpowiednie uprawnienia.\\
+    \bottomrule
+  \end{tabularx}
+
+  \bigskip
+  Zakres szkód zależy od uprawnień przejętego konta.
+  \zrodlo{Ocena zespołu na podstawie \mitre{} i~opisu incydentu \talos.}
+  \note{Andrzej Machnik. Zaznacz, że tabela pokazuje możliwe skutki dla przykładowego konta pracownika. W~dyskusji wyjaśnij, jakie dane pozwolą potwierdzić przejęcie po nieoczekiwanym logowaniu.}
+\end{frame}
+
+\begin{frame}{Dopasowanie liczby w~Authenticatorze}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.53\textwidth}
+    \includegraphics[width=\linewidth]{number-matching-android.png}
+    \column{0.42\textwidth}
+    \begin{itemize}
+      \item Strona własnego logowania wyświetla liczbę.
+      \item Użytkownik wpisuje ją w~aplikacji na telefonie.
+      \item Dodatkowy krok utrudnia odruchową akceptację.
+    \end{itemize}
+  \end{columns}
+  \zrodlo{Ilustracja i~opis: \numbermatch.}
+  \note{Tomasz Solarz. Przykład Microsoft pokazuje logowanie z~dwoma urządzeniami. Dopasowanie liczby ogranicza ryzyko przypadkowej akceptacji, lecz nadal można wywierać presję na użytkownika. Użytkownik nie potwierdza żądania, którego sam nie rozpoczął.}
+\end{frame}
+
+\section{Wnioski}
+\begin{frame}{Zabezpieczenia i~reakcja}
+  \begin{itemize}
+    \item \textbf{Zapobieganie.} FIDO2/WebAuthn zastępuje prostą akceptację push. Dopasowanie liczby sprawdza się jako środek przejściowy.
+    \item \textbf{Wykrywanie.} IT porównuje zgłoszenia i~serię żądań MFA z~dziennikiem logowań.
+    \item \textbf{Reakcja.} Użytkownik odrzuca obce żądanie i~je zgłasza. Przy podejrzeniu przejęcia IT ogranicza dostęp, unieważnia sesje i~weryfikuje metody MFA.
+  \end{itemize}
+  \zrodlo{\mitre, \numbermatch, \nist, \reporting{Zgłoszenia w Entra}, \revoke{Sesje w Entra}}
+  \note{Tomasz Solarz. Passkeys lub klucze bezpieczeństwa oparte na FIDO2/WebAuthn wiążą uwierzytelnianie z~usługą. Podczas reakcji IT zabezpiecza logi, resetuje hasło i~sprawdza, czy aplikacje unieważniły własne sesje. Przed przywróceniem dostępu weryfikuje zarejestrowane metody MFA.}
+\end{frame}
+
+\section{Źródła}
+\begin{frame}{Bibliografia}
+  \small
+  \begin{itemize}
+    \item \mitre. \emph{Multi-Factor Authentication Request Generation}.
+    \item \talos{} (2022). \emph{Cisco Talos shares insights related to recent cyber attack on Cisco}.
+    \item \uber{} (2022). \emph{Security update}, aktualizacja z~19 września.
+    \item \numbermatch. \emph{How number matching works in MFA push notifications for Authenticator}.
+    \item \nist{} (2025). \emph{Digital Identity Guidelines: Authentication and Authenticator Management}.
+    \item \reporting{Microsoft Learn}. \emph{Configure Microsoft Entra multifactor authentication settings}.
+    \item \revoke{Microsoft Learn}. \emph{Revoke user access in an emergency in Microsoft Entra ID}.
+  \end{itemize}
+  \note{Tomasz Solarz. Wskaż role źródeł: MITRE klasyfikuje technikę, Cisco opisuje incydent, Microsoft dokumentuje swoje rozwiązania, NIST określa kryteria odporności na phishing.}
+\end{frame}
+
+\begin{frame}{Dyskusja o~podejrzanym logowaniu}
+  Pracownik nie rozpoczynał logowania. W~fikcyjnym dzienniku jego konta widać trzy zdarzenia.
+
+  \smallskip
+  \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.13\textwidth}X@{}}
+    \toprule
+    10:03 & Odrzucono żądanie MFA.\\
+    10:04 & Żądanie MFA wygasło.\\
+    10:06 & Udane logowanie z~urządzenia wcześniej niewidzianego dla konta.\\
+    \bottomrule
+  \end{tabularx}
+
+  \medskip
+  \small
+  \begin{description}[Andrzej Machnik]
+    \item[Wiktor Jarosz] Jak powinien zareagować użytkownik?
+    \item[Andrzej Machnik] Który wpis zmienia priorytet sprawy i~dlaczego?
+    \item[Tomasz Solarz] Które zabezpieczenie warto wdrożyć w~pierwszej kolejności?
+  \end{description}
+  \note{Najpierw poproście grupę o~odpowiedzi. Wiktor: odrzucić żądanie i~zgłosić je znanym kanałem IT. Andrzej: udane logowanie po serii żądań uzasadnia pilne sprawdzenie sesji i~aktywności. Potwierdzenie przejęcia wymaga weryfikacji tych danych. Tomasz: dla kont o~dużych uprawnieniach priorytetem jest FIDO2/WebAuthn. Dopytaj, jak sprawdzić, czy polityka kont nadal dopuszcza prostą akceptację push.}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  {\Huge\bfseries\color{CyberRed} Dziękujemy!}
+\end{frame}
+
+\end{document}

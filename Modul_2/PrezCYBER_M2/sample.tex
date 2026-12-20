@@ -1,0 +1,280 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{Simple}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{CyberBlue}{HTML}{2464AD}
+\definecolor{CyberNavy}{HTML}{173D70}
+\definecolor{CyberPale}{HTML}{E8F2FC}
+\definecolor{CyberText}{HTML}{292525}
+
+% Nadpisanie barw motywu Simple
+\setbeamercolor{normal text}{fg=CyberText,bg=white}
+\setbeamercolor{structure}{fg=CyberBlue}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{frametitle}{fg=CyberNavy,bg=white}
+\setbeamercolor{section in toc}{fg=CyberNavy}
+\setbeamercolor{item}{fg=CyberBlue}
+\setbeamercolor{subitem}{fg=CyberBlue}
+\setbeamercolor{enumerate item}{fg=CyberBlue}
+\setbeamercolor{alerted text}{fg=CyberBlue}
+\setbeamercolor{block title}{fg=white,bg=CyberNavy}
+\setbeamercolor{block body}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title alerted}{fg=white,bg=CyberBlue}
+\setbeamercolor{block body alerted}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title example}{fg=white,bg=CyberNavy}
+\setbeamercolor{block body example}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{palette primary}{fg=white,bg=CyberBlue}
+\setbeamercolor{palette secondary}{fg=white,bg=CyberNavy}
+\setbeamercolor{palette tertiary}{fg=white,bg=CyberNavy}
+\setbeamercolor{footline}{fg=CyberNavy,bg=white}
+\setbeamercolor{navigation symbols}{fg=CyberBlue}
+\hypersetup{colorlinks=true,urlcolor=CyberBlue,linkcolor=CyberNavy,citecolor=CyberBlue}
+
+\title[Cyberbezpieczeństwo]{Cyberbezpieczeństwo}
+\subtitle{\texorpdfstring{%
+  \strut Moduł 2: Ochrona\\[0.35em]
+  \strut Ochrona logowania do Windows za pomocą MFA\\
+  \strut Rublon MFA i Cisco Duo}{Moduł 2: Ochrona – Ochrona logowania do Windows za pomocą MFA}}
+\author{Wiktor Jarosz, Andrzej Machnik, Tomasz Solarz}
+\institute[PŚ]{Wydział Matematyki Stosowanej\\Politechnika Śląska}
+\date{\today}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Plan prezentacji}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.35em}
+    \item Zagrożenie dla kontrolera domeny i porównanie rozwiązań MFA\hfill{\scriptsize\color{CyberNavy} slajdy~3--5}\\
+          {\footnotesize\bfseries\color{CyberNavy}Wiktor Jarosz}
+    \item Konfiguracja konektora, rejestracja i pierwszy test\hfill{\scriptsize\color{CyberNavy} slajdy~6--7}\\
+          {\footnotesize\bfseries\color{CyberNavy}Andrzej Machnik}
+    \item Wyniki logowania, dziennik, raport, Push i kod offline\hfill{\scriptsize\color{CyberNavy} slajdy~8--11}\\
+          {\footnotesize\bfseries\color{CyberNavy}Tomasz Solarz}
+    \item MFA Fatigue i zalecane metody MFA\hfill{\scriptsize\color{CyberNavy} slajdy~12--13}\\
+          {\footnotesize\bfseries\color{CyberNavy}Andrzej Machnik i Tomasz Solarz (12), Tomasz Solarz (13)}
+    \item Bibliografia\hfill{\scriptsize\color{CyberNavy} slajd~14}
+    \item Pytania i dyskusja\hfill{\scriptsize\color{CyberNavy} slajd~15}
+  \end{enumerate}
+\end{frame}
+
+\section{Wprowadzenie}
+\begin{frame}{Zagrożenie dla kontrolera domeny}
+  \begin{block}{Chroniony zasób}
+    Sesja Windows na laboratoryjnym kontrolerze domeny \texttt{NWTRADERS}.
+  \end{block}
+  \begin{itemize}
+    \item Ujawnienie hasła administratora domeny naraża konta, uprawnienia i ustawienia domeny.
+    \item W próbie przed wdrożeniem do sesji wystarczało poprawne hasło.
+    \item Po wdrożeniu sprawdziliśmy, czy drugi składnik decyduje o dostępie.
+  \end{itemize}
+  \note{Wiktor. Powiąż ryzyko przejęcia hasła z uprawnieniami konta na DC.}
+\end{frame}
+
+\section{Porównanie i wdrożenie}
+\begin{frame}{Porównanie rozwiązań}
+  Oba rozwiązania pozwalają objąć zasoby firmy uwierzytelnianiem wieloskładnikowym, także wtedy, gdy te zasoby nie obsługują MFA natywnie.
+
+  \vspace{.9em}
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+    {\large\bfseries\color{CyberNavy} Rublon MFA}
+    \begin{itemize}
+      \setlength{\itemsep}{.5em}
+      \item \textbf{Przejrzyste licencje.} Pełna funkcjonalność w obu planach. Business od~15, Enterprise od~300 licencji.
+      \item \textbf{Szybkie wdrożenie.} Prosta administracja i szeroki zakres integracji z systemami zewnętrznymi.
+      \item \textbf{Szeroki wybór metod MFA.} M.in. Mobile Push, QR oraz uwierzytelniacze FIDO i RFID.
+    \end{itemize}
+    \column{.48\textwidth}
+    {\large\bfseries\color{CyberNavy} Cisco Duo}
+    \begin{itemize}
+      \setlength{\itemsep}{.5em}
+      \item \textbf{Zaufanie urządzeń i ochrona tożsamości.} Ocena stanu urządzenia i wykrywanie zagrożeń tożsamości.
+      \item \textbf{Rozbudowane polityki dostępu.} Reguły zależne od aplikacji, grupy użytkowników i poziomu ryzyka.
+      \item \textbf{Ekosystem Cisco i rozwój IAM.} Duo SSO i Duo Directory rozszerzają zakres zarządzania tożsamością i dostępem.
+    \end{itemize}
+  \end{columns}
+  \note{Wiktor. Przedstaw wspólne zastosowanie, a potem trzy wyróżniki każdego produktu. W cenniku Rublon progi Business i Enterprise to minimalna liczba licencji. Funkcje Cisco Duo zależą od edycji. Szczegóły w dokumentacji producentów i sprawozdaniu.}
+\end{frame}
+
+\begin{frame}{Metody MFA dla Windows i tryb offline}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{.48\textwidth}
+    \textbf{Rublon MFA}
+    \begin{itemize}
+      \item Rublon Authenticator: Mobile Push, QR i TOTP.
+      \item FIDO, RFID, YubiKey OTP oraz metody przez SMS, telefon i e-mail.
+      \item Offline: TOTP, FIDO i RFID. Dostępność zależy od wersji konektora, rejestracji i rodzaju sesji.
+    \end{itemize}
+    \column{.48\textwidth}
+    \textbf{Cisco Duo}
+    \begin{itemize}
+      \item Duo Mobile: Duo Push, Verified Duo Push i kody.
+      \item Kody SMS, sprzętowe tokeny OTP, połączenia i kody awaryjne.
+      \item Offline od Essentials: kody Duo Mobile i lokalnie U2F. W wybranych logowaniach bezhasłowych Bluetooth potwierdza bliskość komputera i telefonu z Duo Mobile.
+    \end{itemize}
+  \end{columns}
+  \note{Wiktor. Verified Duo Push w integracji Windows jest dostępny od Essentials. W trybie offline Rublon wymaga wcześniej zsynchronizowanych danych. Dokumentacja producentów precyzuje, które rodzaje sesji obsługuje konkretna wersja konektora.}
+\end{frame}
+
+\begin{frame}{Instalacja i konfiguracja konektora}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{.52\textwidth}
+    \begin{itemize}
+      \item W konsoli dodaliśmy integrację \textit{Windows DC Test} typu Windows Logon \& RDP.
+      \item Token systemu i klucz przekazaliśmy instalatorowi.
+      \item Objęliśmy MFA logowania lokalne i RDP. Włączyliśmy ochronę monitów UAC i tryb offline.
+    \end{itemize}
+    \vspace{.35em}
+    \includegraphics[width=\linewidth]{media/integracja.png}
+    \column{.45\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{media/konektor-opcje.png}\par
+    {\scriptsize Opcje konektora na kontrolerze domeny}
+  \end{columns}
+  \note{Andrzej. Rozpoznaj po zrzucie opcję wyłączającą ograniczenie do RDP, opcje UAC i offline oraz włączoną domyślną opcję Windows Hello. W laboratorium logowaliśmy się hasłem.}
+\end{frame}
+
+\begin{frame}{Rejestracja i pierwszy test MFA}
+  \small
+  \begin{columns}[T,onlytextwidth]
+    \column{.55\textwidth}
+    \begin{itemize}
+      \item Na potrzeby laboratorium dopuściliśmy samodzielną rejestrację Rublon Authenticator.
+      \item Pierwsza weryfikacja z kodem TOTP zakończyła się powodzeniem.
+      \item Diagnostyka Push wykazała brak uprawnienia do powiadomień. Po jego nadaniu i ponownym uruchomieniu aplikacji ustawiliśmy Push jako metodę domyślną.
+    \end{itemize}
+    \column{.42\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=.39\textheight,keepaspectratio]{media/rejestracja-aplikacja.png}\par
+    \vspace{.28em}
+    \includegraphics[width=.65\linewidth,height=.23\textheight,keepaspectratio]{media/test-sukces.png}
+  \end{columns}
+  \note{Andrzej. Pokaż rejestrację i potwierdzenie testu instalatora. W produkcji rejestrację i wymianę urządzenia dla kont uprzywilejowanych powinien zatwierdzać administrator.}
+\end{frame}
+
+\section{Praca laboratoryjna i wyniki}
+\begin{frame}{Logowanie przed wdrożeniem i po wdrożeniu}
+  \small
+  \renewcommand{\arraystretch}{1.28}
+  \begin{tabularx}{\linewidth}{@{}p{.28\linewidth}YY@{}}
+    \toprule
+    \textbf{Próba} & \textbf{Wynik} & \textbf{Dowód} \\
+    \midrule
+    Bez MFA & Wejście do sesji hasłem & Obserwacja zespołu \\
+    Test instalatora z TOTP & Poprawna weryfikacja & Komunikat instalatora \\
+    Push: zatwierdzenie & Dostęp przyznany & Dziennik, 17.12, 16:41 \\
+    Push: odrzucenie & Dostęp zablokowany & Dziennik i komunikat, 17.12, 16:43 \\
+    Kod QR online & Dwa udane uwierzytelnienia & Dziennik, 16.12, 23:08 i 23:11 \\
+    TOTP offline & Udane uwierzytelnienie & Obserwacja zespołu i monit offline \\
+    \bottomrule
+  \end{tabularx}
+  \note{Tomasz. Porównaj stan przed wdrożeniem i po nim. Wyjaśnij, które wyniki wynikają z dziennika, a które z obserwacji podczas testu.}
+\end{frame}
+
+\begin{frame}{Dziennik uwierzytelniania}
+  \centering
+  \includegraphics[width=\linewidth,height=.63\textheight,keepaspectratio]{media/dziennik.png}\par
+  \vspace{.43em}
+  {\small Konektor weryfikował TOTP offline lokalnie, więc próby nie ma w dzienniku konsoli.}
+  \note{Tomasz. Wskaż parę wpisów Push z 17 grudnia i dwa udane wpisy QR. Zwróć uwagę na osobny wpis dotyczący wygaśnięcia.}
+\end{frame}
+
+\begin{frame}{Raport uwierzytelniania Rublon}
+  \centering
+  \includegraphics[width=\linewidth,height=.60\textheight,keepaspectratio]{media/raport.png}\par
+  \vspace{.42em}
+  {\small Raport z 30 dni pokazuje po dwa zdarzenia związane z QR i Mobile Push.}
+  \note{Tomasz. Raport agreguje zdarzenia według metody i aplikacji. Wynik pojedynczej próby odczytuje się z dziennika.}
+\end{frame}
+
+\begin{frame}{Powiadomienie Push i kod offline}
+  \begin{columns}[T,onlytextwidth]
+    \column{.27\textwidth}
+    \centering
+    \includegraphics[height=.65\textheight,width=\linewidth,keepaspectratio]{media/push-telefon.png}\par
+    {\scriptsize Powiadomienie Push}
+    \column{.37\textwidth}
+    \centering
+    \includegraphics[height=.65\textheight,width=\linewidth,keepaspectratio]{media/totp-offline.png}\par
+    {\scriptsize Monit o kod w trybie offline}
+    \column{.33\textwidth}
+    \centering
+    \vspace{.8cm}
+    \includegraphics[width=\linewidth]{media/push-odrzucenie.png}\par
+    {\scriptsize Komunikat po odrzuceniu Push}
+  \end{columns}
+  \note{Tomasz. Opowiedz, co wydarzyło się po odrzuceniu Push i jak wyglądał test przy braku łączności. Sam monit offline dokumentuje ekran, a powodzenie wynika z obserwacji zespołu.}
+\end{frame}
+
+\section{Wnioski}
+
+\begin{frame}{MFA Fatigue w badanej konfiguracji}
+  \begin{block}{Nawiązanie do modułu 1}
+    W próbie laboratoryjnej Tomasz otrzymał serię powiadomień Mobile Push o uwierzytelnianiu inicjowanym przez Andrzeja.
+  \end{block}
+  \begin{itemize}
+    \item Powtarzające się monity zwiększają ryzyko omyłkowego zatwierdzenia.
+    \item W badanych wariantach kod QR i TOTP wymagają samodzielnej czynności osoby logującej się.
+  \end{itemize}
+  \note{Andrzej i Tomasz. Omówcie obserwację z laboratorium i jej znaczenie dla wyboru metody MFA. Próba dotyczyła dostarczenia powiadomień w badanej konfiguracji.}
+\end{frame}
+
+\begin{frame}{Zalecane metody MFA}
+  \begin{itemize}
+    \item \textbf{Push online.} Zatwierdzamy tylko własne próby logowania. Niespodziewane monity odrzucamy i zgłaszamy.
+    \item \textbf{QR online.} W laboratorium preferujemy skanowanie kodu z właściwego okna logowania.
+    \item \textbf{TOTP offline.} Wcześniej rejestrujemy i synchronizujemy uwierzytelniacz.
+    \item \textbf{Konta uprzywilejowane.} Preferujemy klucze FIDO2. Rublon obsługuje też RFID. Dodanie uwierzytelniacza powinno wymagać zgody administratora.
+  \end{itemize}
+  \note{Tomasz. Oceń wygodę, ograniczenia i procedurę awaryjną. Źródła: rublon.com/doc/rdp/ i NIST SP 800-63B-4.}
+\end{frame}
+
+\section{Źródła}
+\begin{frame}{Bibliografia}
+  \small
+  \begin{thebibliography}{99}
+    \bibitem{rublon}
+      Rublon, \href{https://rublon.com/doc/rdp/}{Windows Logon \& RDP},
+      \href{https://rublon.com/doc/rdp/\#offline-mode}{Offline Mode} i
+      \href{https://rublon.com/doc/admin-console/\#authentication_logs}{Authentication Logs}.
+    \bibitem{rublonpricing}
+      Rublon, \href{https://rublon.com/docs/}{Katalog integracji},
+      \href{https://rublon.com/pricing/}{Pricing} i
+      \href{https://rublon.com/product/rfid/}{RFID Authentication}.
+    \bibitem{duo}
+      Cisco Duo, \href{https://duo.com/docs/rdp}{Windows Logon and RDP},
+      \href{https://duo.com/docs}{Katalog integracji},
+      \href{https://duo.com/docs/administration-reporting}{Administration Reporting} i
+      \href{https://duo.com/editions-and-pricing}{Editions and Pricing}.
+    \bibitem{nist}
+      NIST, \href{https://pages.nist.gov/800-63-4/sp800-63b.html}{SP 800-63B-4, Authentication and Authenticator Management}.
+  \end{thebibliography}
+\end{frame}
+
+\begin{frame}{Pytania i dyskusja}
+    \centering
+    {\LARGE\color{CyberNavy} Pytania?}
+    \vspace{0.6cm}
+
+    {\large Zapraszamy do dyskusji.}
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  {\Huge\bfseries\color{CyberBlue} Dziękujemy!}
+\end{frame}
+\end{document}

@@ -1,0 +1,248 @@
+\documentclass[aspectratio=169,xcolor=dvipsnames]{beamer}
+\usetheme{Simple}
+\usepackage[T1]{fontenc}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[provide=*,polish]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{CyberGreen}{HTML}{15803D}
+\definecolor{CyberForest}{HTML}{166534}
+\definecolor{CyberPale}{HTML}{EAF7EE}
+\definecolor{CyberText}{HTML}{292525}
+
+% Spójna kolorystyka zielona
+\setbeamercolor{normal text}{fg=CyberText,bg=white}
+\setbeamercolor{structure}{fg=CyberGreen}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=white}
+\setbeamercolor{frametitle}{fg=CyberForest,bg=white}
+\setbeamercolor{section in toc}{fg=CyberForest}
+\setbeamercolor{item}{fg=CyberGreen}
+\setbeamercolor{subitem}{fg=CyberGreen}
+\setbeamercolor{enumerate item}{fg=CyberGreen}
+\setbeamercolor{alerted text}{fg=CyberGreen}
+\setbeamercolor{block title}{fg=white,bg=CyberForest}
+\setbeamercolor{block body}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title alerted}{fg=white,bg=CyberGreen}
+\setbeamercolor{block body alerted}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{block title example}{fg=white,bg=CyberForest}
+\setbeamercolor{block body example}{fg=CyberText,bg=CyberPale}
+\setbeamercolor{palette primary}{fg=white,bg=CyberGreen}
+\setbeamercolor{palette secondary}{fg=white,bg=CyberForest}
+\setbeamercolor{palette tertiary}{fg=white,bg=CyberForest}
+\setbeamercolor{footline}{fg=CyberForest,bg=white}
+\setbeamercolor{navigation symbols}{fg=CyberGreen}
+\hypersetup{colorlinks=true,urlcolor=CyberGreen,linkcolor=CyberForest,citecolor=CyberGreen}
+
+\input{../zespol.tex}
+\graphicspath{{../sprawozdanie/media/}}
+\title[Cyberbezpieczeństwo]{Cyberbezpieczeństwo}
+\subtitle{\texorpdfstring{%
+  \strut Moduł 3: Projekt zespołowy\\[0.35em]
+  \strut AuthLab. Logowanie kluczami dostępu WebAuthn\\
+  \strut i uwierzytelnianie wieloskładnikowe}{Moduł 3: Projekt zespołowy – AuthLab}}
+\author{\autoraplikacji{}, \osobawebauthn{}, \osobamfa}
+\institute[PŚ]{Wydział Matematyki Stosowanej\\Politechnika Śląska}
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Plan prezentacji}
+  \begin{enumerate}
+    \setlength{\itemsep}{0.35em}
+    \item Wprowadzenie do passkeys, WebAuthn i FIDO2\hfill{\scriptsize\color{CyberForest} slajd~3}\\
+          {\footnotesize\bfseries\color{CyberForest}\osobamfa}
+    \item AuthLab i obsługa kluczy dostępu\hfill{\scriptsize\color{CyberForest} slajdy~4--5}\\
+          {\footnotesize\bfseries\color{CyberForest}\autoraplikacji}
+    \item Wyniki testów\hfill{\scriptsize\color{CyberForest} slajd~6}
+    \item Pokaz i porównanie ścieżek logowania\hfill{\scriptsize\color{CyberForest} slajdy~7--11}\\
+          {\footnotesize\bfseries\color{CyberForest}\osobawebauthn}
+    \item Powiązanie klucza z usługą\hfill{\scriptsize\color{CyberForest} slajd~12}
+    \item Bibliografia i dokumentacja\hfill{\scriptsize\color{CyberForest} slajd~13}
+    \item Pytania i dyskusja\hfill{\scriptsize\color{CyberForest} slajd~14}
+  \end{enumerate}
+\end{frame}
+
+\section{Wprowadzenie}
+\begin{frame}{Passkey, WebAuthn i FIDO2}
+  \begin{description}
+    \item[Passkey] Klucz dostępu oparty na parze kluczy kryptograficznych.
+         Użytkownik potwierdza logowanie na swoim urządzeniu.
+    \item[WebAuthn] Standard określający, jak aplikacja webowa prosi
+         o utworzenie klucza dostępu i jak go używa.
+    \item[FIDO2] Obejmuje WebAuthn oraz CTAP, protokół komunikacji
+         z uwierzytelniaczem, na przykład kluczem sprzętowym.
+  \end{description}
+\end{frame}
+
+\section{Założenia i projekt rozwiązania}
+\begin{frame}{Cel i zakres projektu}
+  \begin{block}{Jak chronić konto i zachować dostęp po utracie klucza?}
+    Jak dodać klucz dostępu do konta i zalogować się nim bez hasła
+    albo użyć go jako drugiego składnika po podaniu hasła.
+  \end{block}
+  \begin{itemize}
+    \item Rejestracja i użycie klucza przez WebAuthn stanowią
+    główny element projektu.
+    \item Logowanie z TOTP pozwala porównać drugi składnik z WebAuthn.
+    \item Kod odzyskiwania umożliwia dostęp awaryjny po utracie drugiego składnika.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Jak AuthLab korzysta z WebAuthn?}
+  \begin{block}{Rejestracja klucza}
+    Przeglądarka prosi urządzenie o utworzenie klucza dostępu.
+    Serwer zapisuje klucz publiczny przypisany do konta.
+  \end{block}
+  \begin{block}{Logowanie}
+    Serwer wysyła jednorazowe wyzwanie. Po potwierdzeniu przez
+    użytkownika urządzenie podpisuje odpowiedź. Serwer sprawdza
+    podpis i zgodność z adresem usługi.
+  \end{block}
+  \small Przeglądarka i uwierzytelniacz obsługują klucz.
+  Serwer FastAPI weryfikuje odpowiedzi i zapisuje poświadczenia w SQLite.
+\end{frame}
+
+\section{Realizacja i wyniki}
+\begin{frame}{Wyniki testów}
+  \begin{block}{Próby wykonane 16 grudnia 2026 r.}
+    Potwierdzono rejestrację klucza, logowanie bez hasła,
+    logowanie z WebAuthn i TOTP po podaniu hasła oraz dostęp
+    awaryjny kodem odzyskiwania. Wyniki zapisano w historii konta.
+  \end{block}
+  \begin{itemize}
+    \item Windows 11 i macOS, Chrome 158 i 159.
+    \item Klucz sprzętowy i uwierzytelniacz wbudowany w komputer.
+    \item Testy automatyczne bez błędów. 1068 testów Pythona
+          i 72 testy JavaScript.
+  \end{itemize}
+\end{frame}
+
+\section{Demonstracja}
+\begin{frame}{Rejestracja i logowanie bez hasła}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.32\textwidth}
+    \begin{enumerate}
+      \item Dodanie klucza do konta.
+      \item Wybór klucza na ekranie logowania.
+      \item Potwierdzenie na urządzeniu i przejście do panelu.
+    \end{enumerate}
+    \column{0.63\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.59\textheight,keepaspectratio,trim=50bp 178bp 25bp 73bp,clip]{T1-T2_wiktor.png}\\[1mm]
+    \scriptsize Zewnętrzny klucz YubiKey w panelu po zalogowaniu
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Dwa sposoby potwierdzenia po podaniu hasła}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio,trim=235bp 297bp 210bp 86bp,clip]{T3_wiktor.png}\\[1mm]
+    \small Potwierdzenie kluczem dostępu
+    \column{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.58\textheight,keepaspectratio,trim=240bp 104bp 210bp 85bp,clip]{T4A_tomasz.png}\\[1mm]
+    \small Potwierdzenie kodem TOTP
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Jak historia rozróżnia metody logowania?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.43\textwidth}
+    \begin{itemize}
+      \item \textbf{Klucz dostępu (bez hasła)} otwiera panel po potwierdzeniu na urządzeniu.
+      \item \textbf{WebAuthn} potwierdza drugi krok po weryfikacji hasła.
+      \item \textbf{TOTP} potwierdza drugi krok jednorazowym kodem.
+    \end{itemize}
+    \column{0.52\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,trim=70bp 214bp 395bp 595bp,clip]{T2_bonus_wiktor.png}\\[1.2mm]
+    \includegraphics[width=\linewidth,trim=70bp 712bp 395bp 95bp,clip]{T2_bonus_wiktor.png}\\[1.2mm]
+    \includegraphics[width=\linewidth,trim=36bp 44bp 208bp 784bp,clip]{T5_tomasz.png}\\[2mm]
+    \scriptsize Fragmenty historii z prób zespołu
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Odzyskanie dostępu po utracie drugiego składnika}
+  \begin{itemize}
+    \item Na koncie z aktywnym MFA użytkownik generuje i zapisuje zestaw kodów.
+    \item Przy logowaniu podaje hasło i używa jednego z zapisanych kodów.
+    \item W próbie T6 panel otworzył się, a historia odnotowała logowanie awaryjne.
+  \end{itemize}
+  \vspace{2mm}
+  \centering
+  \includegraphics[width=0.89\linewidth,trim=53bp 40bp 34bp 550bp,clip]{T6_tomasz.png}\\[1mm]
+  \scriptsize Komunikat w panelu po użyciu kodu odzyskiwania
+\end{frame}
+
+\section{Wnioski}
+\begin{frame}{Kiedy wybrać którą metodę?}
+  \begin{description}
+    \item[Passkey bez hasła] Mniej kroków i brak hasła do
+          zapamiętania. Potrzebne jest zgodne urządzenie
+          oraz sposób odzyskania konta po utracie klucza.
+    \item[Hasło + WebAuthn] Pozwala wzmocnić istniejący system
+          logowania hasłem. Użytkownik nadal wykonuje dwa kroki,
+          a aplikacja musi obsługiwać hasła i klucze.
+    \item[Hasło + TOTP] Działa z popularnymi aplikacjami do kodów,
+          także na urządzeniach bez WebAuthn. Ważny jeszcze kod
+          można ujawnić fałszywej stronie.
+  \end{description}
+\end{frame}
+
+\begin{frame}{Co daje powiązanie klucza z usługą?}
+  \begin{block}{Ochrona przed phishingiem}
+    Fałszywa strona nie uzyska z klucza podpisu, który zostanie
+    przyjęty przez właściwą usługę. Kod TOTP jest ważny krótko,
+    ale jego weryfikacja nie zależy od adresu strony, na której
+    użytkownik go wpisał.
+  \end{block}
+  \begin{itemize}
+    \item Dostępność TOTP obok WebAuthn daje użytkownikowi wybór.
+    \item Kod odzyskiwania pomaga po utracie drugiego składnika,
+          jeśli użytkownik zapisał go wcześniej i przechowywał bezpiecznie.
+    \item Na ochronę konta wpływają wszystkie dostępne ścieżki dostępu.
+  \end{itemize}
+\end{frame}
+
+\section{Źródła}
+\begin{frame}{Bibliografia i dokumentacja}
+  \small
+  \begin{thebibliography}{99}
+    \bibitem{fido} FIDO Alliance, \href{https://fidoalliance.org/passkeys/}{Klucze dostępu i FIDO2}.
+    \bibitem{w3c} W3C, \emph{Web Authentication, Level 3}.
+      \href{https://www.w3.org/TR/webauthn-3/}{Specyfikacja WebAuthn}
+    \bibitem{rfc} IETF, \emph{RFC 6238}.
+      \href{https://www.rfc-editor.org/rfc/rfc6238.html}{Algorytm TOTP}
+    \bibitem{nist} NIST, \emph{SP 800-63B-4}.
+      \href{https://pages.nist.gov/800-63-4/sp800-63b.html}{Wytyczne dotyczące uwierzytelniania}
+    \bibitem{duo} Duo Labs, \emph{py\_webauthn}.
+      \href{https://github.com/duo-labs/py_webauthn}{Dokumentacja i kod biblioteki}
+    \bibitem{repo} A. Machnik, \emph{AuthLab}, kod, README i testy.
+  \end{thebibliography}
+\end{frame}
+
+\begin{frame}{Pytania i dyskusja}
+  \centering
+  {\LARGE\color{CyberForest}Pytania?}\par
+  \vspace{5mm}
+  \large Zapraszamy do dyskusji.
+\end{frame}
+
+\begin{frame}[plain]
+  \centering
+  {\Huge\bfseries\color{CyberGreen} Dziękujemy!}
+\end{frame}
+
+\end{document}
