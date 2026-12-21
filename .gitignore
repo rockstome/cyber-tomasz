@@ -1,3 +1,5 @@
+# Pliki pomocnicze LaTeX-a (latexmkrc kieruje je do .aux/ obok źródeł)
+.aux/
 *.aux
 *.log
 *.nav
@@ -5,9 +7,10 @@
 *.snm
 *.toc
 *.bbl
+*.bcf
 *.blg
+*.run.xml
+*-blx.bib
 *.synctex.gz
 *.fls
 *.fdb_latexmk
-*.xml
-*.bib
