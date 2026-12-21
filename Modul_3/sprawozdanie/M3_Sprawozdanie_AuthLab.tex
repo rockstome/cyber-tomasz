@@ -236,17 +236,35 @@ WebAuthn wymaga adresu zgodnego z konfiguracją usługi.
 \subsection{Testy automatyczne}
 
 Wszystkie testy regresji zakończyły się bez błędów.
-Zaliczono 1028 testów Pythona i 72 testy JavaScript.
-Działanie WebAuthn w przeglądarce sprawdzano również
-w Chromium z Playwright i wirtualnym uwierzytelniaczem
-\cite{playwright,repo}.
+Zaliczono 1028 testów Pythona i 72 testy JavaScript
+(rys.~\ref{fig:testy}).
+
+Działanie aplikacji w~przeglądarce sprawdzono dodatkowo testami
+end-to-end w~Chromium z~Playwright i~wirtualnym uwierzytelniaczem
+WebAuthn \cite{playwright,repo}. Scenariusze obejmują zakładanie
+konta i~logowanie hasłem, TOTP jako drugi składnik oraz WebAuthn
+(próby T1 i~T3). Testy sprawdzają też przypadki negatywne:
+błędne hasło i~kod TOTP, ponowne użycie tego samego kodu
+i~dostęp do panelu po samym haśle. Wszystkie 40 testów
+zakończyło się powodzeniem (rys.~\ref{fig:testy-e2e}).
 
 \begin{figure}[H]
+\begin{minipage}[t]{0.59\linewidth}
+\vspace{0pt}
 \centering
-\includegraphics[width=\linewidth,trim=44bp 0bp 0bp 110bp,clip]{testy.png}
+\includegraphics[height=78mm,trim=50bp 5.5bp 788bp 375.5bp,clip]{testy.png}
 \caption{Wynik testów JavaScript (72 zaliczone) i~testów Pythona
 (1028 zaliczonych)}
 \label{fig:testy}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.37\linewidth}
+\vspace{0pt}
+\centering
+\includegraphics[height=78mm]{testy-playwright.png}
+\caption{Wynik testów end-to-end w~Playwright (40 z~40
+zaliczonych); widoczna część listy}
+\label{fig:testy-e2e}
+\end{minipage}
 \end{figure}
 
 \subsection{Wyniki prób zespołu}
@@ -269,8 +287,8 @@ w historii.
 \toprule
 Nr & Obserwacja & Zrzut z próby\\
 \midrule
-T1 & Klucz YubiKey pojawił się w panelu konta. & Rys.~\ref{fig:t1} \\
-T2 & Po logowaniu bez hasła otworzył się panel, a w historii zapisano metodę ,,Klucz dostępu (bez hasła)''. & Rys.~\ref{fig:t1}, \ref{fig:historia} \\
+T1 & Klucz dostępu ,,passkey'' pojawił się w panelu konta. & Rys.~\ref{fig:t1} \\
+T2 & Po logowaniu bez hasła otworzył się panel, a w historii zapisano metodę ,,Klucz dostępu (bez hasła)''. & Rys.~\ref{fig:historia} \\
 T3 & Po haśle aplikacja zażądała potwierdzenia kluczem. W historii zapisano pomyślne logowanie WebAuthn. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
 T4 & Po haśle aplikacja zażądała kodu, a poprawne logowanie zapisano z metodą TOTP. & Rys.~\ref{fig:mfa}, \ref{fig:historia} \\
 T5 & W historii można rozróżnić passkey bez hasła, WebAuthn po haśle i TOTP. & Rys.~\ref{fig:historia} \\
@@ -285,8 +303,8 @@ T6 & Po wpisaniu hasła i kodu odzyskiwania otworzył się panel. Historia odnot
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.78\linewidth,trim=50bp 178bp 25bp 73bp,clip]{T1-T2_wiktor.png}
-\caption{Zarejestrowany klucz YubiKey w panelu konta po logowaniu}
+\includegraphics[width=0.78\linewidth]{T1-T2_tomasz.png}
+\caption{Zarejestrowany klucz dostępu ,,passkey'' w panelu konta po logowaniu}
 \label{fig:t1}
 \end{figure}
 
@@ -308,18 +326,7 @@ T6 & Po wpisaniu hasła i kodu odzyskiwania otworzył się panel. Historia odnot
 
 \begin{figure}[H]
 \centering
-\begin{minipage}[t]{0.48\linewidth}
-\centering
-\vspace{0pt}
-\includegraphics[width=\linewidth,trim=55bp 24bp 30bp 0bp,clip]{T2_bonus_wiktor.png}\\[2mm]
-\small Wpisy z prób WebAuthn
-\end{minipage}\hfill
-\begin{minipage}[t]{0.47\linewidth}
-\centering
-\vspace{0pt}
-\includegraphics[height=0.66\textheight,width=\linewidth,keepaspectratio]{T5_tomasz.png}\\[2mm]
-\small Wpisy z prób logowania i odzyskiwania
-\end{minipage}
+\includegraphics[height=0.66\textheight,width=\linewidth,keepaspectratio]{T5_tomasz.png}
 \caption{Historia zdarzeń po sprawdzeniu ścieżek logowania}
 \label{fig:historia}
 \end{figure}
